@@ -4,8 +4,9 @@ import matplotlib.pyplot as plt
 from io import BytesIO
 from PIL import Image
 import requests
+import os
 
-# --- 1. PAGE CONFIGURATION (Force Wide Layout) ---
+# --- 1. PAGE CONFIGURATION ---
 st.set_page_config(
     page_title="Project Darpana | Jogeswar Bisoi",
     page_icon="✏️",
@@ -13,20 +14,19 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# --- 2. THE "GENIUS" CSS (Aggressive Styling) ---
-# We use !important to override Streamlit's default white theme
+# --- 2. THE "GENIUS NOTEBOOK" CSS (Aggressive Styling) ---
 st.markdown("""
     <style>
     /* IMPORT HANDWRITTEN FONT */
     @import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
     
-    /* APPLY FONT TO EVERYTHING */
+    /* APPLY FONT GLOBALLY */
     html, body, [class*="css"] {
         font-family: 'Patrick Hand', cursive !important;
         font-size: 24px !important;
     }
     
-    /* FORCE DARK NAVY BACKGROUND */
+    /* DARK NAVY BACKGROUND */
     .stApp {
         background-color: #0a192f !important;
         background-image: radial-gradient(#112240 1px, transparent 1px);
@@ -39,21 +39,12 @@ st.markdown("""
         background-color: #112240 !important;
         border-right: 3px solid #f1c40f !important;
     }
-    section[data-testid="stSidebar"] h1, 
-    section[data-testid="stSidebar"] h2, 
-    section[data-testid="stSidebar"] h3, 
-    section[data-testid="stSidebar"] label {
-        color: #f1c40f !important;
-    }
     
-    /* MAIN HEADERS */
-    h1, h2, h3 {
-        color: #f1c40f !important;
-        text-shadow: 2px 2px #000 !important;
-        letter-spacing: 1px !important;
-    }
+    /* TEXT COLORS */
+    h1, h2, h3 { color: #f1c40f !important; letter-spacing: 1px !important; text-shadow: 2px 2px #000 !important; }
+    p, label, .stMarkdown { color: #e6f1ff !important; }
     
-    /* TEXT INPUTS */
+    /* INPUT BOXES */
     .stTextInput>div>div>input {
         background-color: #112240 !important;
         color: #f1c40f !important;
@@ -61,22 +52,21 @@ st.markdown("""
         border-radius: 10px;
     }
     
-    /* CUSTOM FOUNDER CARD */
+    /* FOUNDER CARD */
     .founder-box {
         background: rgba(241, 196, 15, 0.1);
         border-left: 5px solid #f1c40f;
         padding: 15px;
         margin-bottom: 20px;
         border-radius: 5px;
-        color: #e6f1ff;
     }
     
-    /* BUTTONS (The Yellow Highlighter Look) */
+    /* BUTTONS */
     .stButton>button {
         background-color: #f1c40f !important;
         color: #0a192f !important;
         border: 2px solid #0a192f !important;
-        border-radius: 255px 15px 225px 15px/15px 225px 15px 255px !important; /* Sketchy shape */
+        border-radius: 255px 15px 225px 15px/15px 225px 15px 255px !important;
         font-weight: bold !important;
         font-size: 24px !important;
         height: 65px !important;
@@ -90,7 +80,7 @@ st.markdown("""
         color: white !important;
     }
     
-    /* SUCCESS MESSAGES */
+    /* SUCCESS BOX */
     .stSuccess {
         background-color: rgba(46, 204, 113, 0.1) !important;
         border: 2px solid #2ecc71 !important;
@@ -101,7 +91,7 @@ st.markdown("""
 
 # --- 3. HELPER FUNCTIONS ---
 def generate_math_image(latex):
-    """Generates a math image locally without internet"""
+    """Generates a math image locally without internet dependency"""
     plt.figure(figsize=(6, 2), facecolor='#112240')
     plt.text(0.5, 0.5, f"${latex}$", fontsize=25, ha='center', va='center', color='#f1c40f')
     plt.axis('off')
@@ -111,16 +101,32 @@ def generate_math_image(latex):
     plt.close()
     return Image.open(buf)
 
-# --- 4. SIDEBAR (FOUNDER PROFILE) ---
+# --- 4. SIDEBAR ---
 with st.sidebar:
-    st.image("https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Gaussian_Integral.svg/320px-Gaussian_Integral.svg.png", width=60)
+    # --- LOGO LOADER (Smart Check) ---
+    # Tries to find your uploaded file first, falls back to URL if missing
+    if os.path.exists("logo.png"):
+        st.image("logo.png", width=80)
+    elif os.path.exists("logo.jpg"):
+        st.image("logo.jpg", width=80)
+    else:
+        st.image("https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Gaussian_Integral.svg/320px-Gaussian_Integral.svg.png", width=60)
+
     st.markdown("# ✏️ Project Darpana")
-    st.markdown("**Ver 1.0 (Beta)**")
+    st.markdown("**Ver 1.0 (Koraput Release)**")
+    
+    # --- GIF ANIMATION LOADER ---
+    st.markdown("---")
+    if os.path.exists("kimi_preview.gif"):
+        st.markdown("### 🎥 UI Preview")
+        st.image("kimi_preview.gif", use_column_width=True)
+    elif os.path.exists("demo.gif"):
+        st.image("demo.gif", use_column_width=True)
     
     st.markdown("---")
     st.markdown("### 👨‍💻 Founder's Corner")
     
-    # HTML Founder Card
+    # FOUNDER PROFILE
     st.markdown("""
     <div class="founder-box">
         <strong>Founder:</strong> Jogeswar Bisoi <span style="color:#2ecc71">✔</span><br>
@@ -130,6 +136,12 @@ with st.sidebar:
     </div>
     """, unsafe_allow_html=True)
     
+    # CREDITS
+    st.markdown("**Tech Stack:**")
+    st.caption("Core: Siddhanta Logic Engine")
+    st.caption("Vision: Dristi OCR")
+    st.caption("Co-Pilot: Gemini (Google DeepMind)")
+    
     st.success("✅ System Online")
 
 # --- 5. MAIN INTERFACE ---
@@ -137,23 +149,23 @@ c1, c2 = st.columns([1.5, 2])
 
 with c1:
     st.markdown("## 1. Input Problem")
-    st.markdown("Type the math equation below (LaTeX format).")
+    st.markdown("Type your derivation step below (LaTeX supported).")
     
     # Inputs
     math_input = st.text_input("Equation:", r"\int x^2 dx")
-    subject = st.select_slider("Select Engine:", ["Samanta (Physics)", "Bhaskara (Math)", "Nagarjuna (Chem)"])
+    subject = st.select_slider("Engine:", ["Samanta (Physics)", "Bhaskara (Math)", "Nagarjuna (Chem)"])
     voice = st.text_area("📝 Note (Odia/Hinglish):", "Sir, eita thik achi ki?", height=100)
     
-    st.markdown("####") # Spacer
+    st.markdown("####") 
     if st.button("🚀 RUN LOGIC CHECK"):
         st.session_state['run'] = True
         st.session_state['math'] = math_input
 
 with c2:
     if 'run' in st.session_state:
-        st.markdown("## 2. The Mirror (Analysis)")
+        st.markdown("## 2. The Mirror")
         
-        # Simulated Backend
+        # Backend Simulation
         with st.spinner("👁️ Dristi is visualizing..."):
             time.sleep(1)
             try:
@@ -167,7 +179,7 @@ with c2:
             
         user_math = st.session_state['math']
         
-        # Smart Feedback Logic
+        # Smart Logic Feedback
         if "int" in user_math and "dx" in user_math:
             st.success("✅ **LOGIC VERIFIED**")
             st.markdown("""
@@ -188,7 +200,7 @@ with c2:
             st.markdown("Valid expression, but no claim was made to verify.")
             proof = "def expr : Nat := 0"
 
-        # Samvad Feedback
+        # Samvad Output
         st.markdown("### 🗣️ Samvad (Odia):")
         st.info('🤖 "Babu, logic thik achi. Kintu integration constant bhuli jao ni!"')
         
