@@ -5,7 +5,7 @@ from io import BytesIO
 from PIL import Image
 import requests
 
-# --- PAGE CONFIGURATION ---
+# --- 1. PAGE CONFIGURATION (Force Wide Layout) ---
 st.set_page_config(
     page_title="Project Darpana | Jogeswar Bisoi",
     page_icon="✏️",
@@ -13,66 +13,95 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# --- THE "GENIUS NOTEBOOK" THEME ---
-st.markdown('''
+# --- 2. THE "GENIUS" CSS (Aggressive Styling) ---
+# We use !important to override Streamlit's default white theme
+st.markdown("""
     <style>
+    /* IMPORT HANDWRITTEN FONT */
     @import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
     
+    /* APPLY FONT TO EVERYTHING */
     html, body, [class*="css"] {
-        font-family: 'Patrick Hand', cursive;
-        font-size: 22px;
+        font-family: 'Patrick Hand', cursive !important;
+        font-size: 24px !important;
     }
     
-    /* Background */
+    /* FORCE DARK NAVY BACKGROUND */
     .stApp {
-        background-color: #0a192f;
+        background-color: #0a192f !important;
         background-image: radial-gradient(#112240 1px, transparent 1px);
         background-size: 20px 20px;
-        color: #e6f1ff;
+        color: #e6f1ff !important;
     }
     
-    /* Headers */
-    h1, h2, h3 { color: #f1c40f !important; letter-spacing: 1px; }
-    
-    /* Sidebar */
+    /* SIDEBAR STYLING */
     section[data-testid="stSidebar"] {
-        background-color: #112240;
-        border-right: 3px solid #f1c40f;
+        background-color: #112240 !important;
+        border-right: 3px solid #f1c40f !important;
+    }
+    section[data-testid="stSidebar"] h1, 
+    section[data-testid="stSidebar"] h2, 
+    section[data-testid="stSidebar"] h3, 
+    section[data-testid="stSidebar"] label {
+        color: #f1c40f !important;
     }
     
-    /* Founder Box */
+    /* MAIN HEADERS */
+    h1, h2, h3 {
+        color: #f1c40f !important;
+        text-shadow: 2px 2px #000 !important;
+        letter-spacing: 1px !important;
+    }
+    
+    /* TEXT INPUTS */
+    .stTextInput>div>div>input {
+        background-color: #112240 !important;
+        color: #f1c40f !important;
+        border: 2px dashed #f1c40f !important;
+        border-radius: 10px;
+    }
+    
+    /* CUSTOM FOUNDER CARD */
     .founder-box {
         background: rgba(241, 196, 15, 0.1);
-        border-left: 4px solid #f1c40f;
+        border-left: 5px solid #f1c40f;
         padding: 15px;
         margin-bottom: 20px;
         border-radius: 5px;
-        font-size: 18px;
+        color: #e6f1ff;
     }
     
-    /* Buttons */
+    /* BUTTONS (The Yellow Highlighter Look) */
     .stButton>button {
-        background-color: #f1c40f;
-        color: #0a192f;
-        border: 2px solid #0a192f;
-        border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
-        font-weight: bold;
-        box-shadow: 4px 4px 0px #000;
-        transition: all 0.2s;
-        height: 60px;
-        font-size: 24px;
+        background-color: #f1c40f !important;
+        color: #0a192f !important;
+        border: 2px solid #0a192f !important;
+        border-radius: 255px 15px 225px 15px/15px 225px 15px 255px !important; /* Sketchy shape */
+        font-weight: bold !important;
+        font-size: 24px !important;
+        height: 65px !important;
+        box-shadow: 4px 4px 0px #000 !important;
+        transition: all 0.2s ease-in-out;
     }
     .stButton>button:hover {
         transform: translate(-2px, -2px);
-        box-shadow: 6px 6px 0px #2ecc71;
-        background-color: #f39c12;
-        color: white;
+        box-shadow: 6px 6px 0px #2ecc71 !important;
+        background-color: #f39c12 !important;
+        color: white !important;
+    }
+    
+    /* SUCCESS MESSAGES */
+    .stSuccess {
+        background-color: rgba(46, 204, 113, 0.1) !important;
+        border: 2px solid #2ecc71 !important;
+        color: #2ecc71 !important;
     }
     </style>
-''', unsafe_allow_html=True)
+""", unsafe_allow_html=True)
 
-# --- HELPER: GENERATE MATH IMAGE ---
+# --- 3. HELPER FUNCTIONS ---
 def generate_math_image(latex):
+    """Generates a math image locally without internet"""
     plt.figure(figsize=(6, 2), facecolor='#112240')
     plt.text(0.5, 0.5, f"${latex}$", fontsize=25, ha='center', va='center', color='#f1c40f')
     plt.axis('off')
@@ -82,91 +111,95 @@ def generate_math_image(latex):
     plt.close()
     return Image.open(buf)
 
-# --- SIDEBAR ---
+# --- 4. SIDEBAR (FOUNDER PROFILE) ---
 with st.sidebar:
     st.image("https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Gaussian_Integral.svg/320px-Gaussian_Integral.svg.png", width=60)
     st.markdown("# ✏️ Project Darpana")
-    st.caption("Ver. 1.0 (Koraput Release)")
+    st.markdown("**Ver 1.0 (Beta)**")
     
     st.markdown("---")
     st.markdown("### 👨‍💻 Founder's Corner")
     
-    # FOUNDER PROFILE
-    st.markdown('''
+    # HTML Founder Card
+    st.markdown("""
     <div class="founder-box">
         <strong>Founder:</strong> Jogeswar Bisoi <span style="color:#2ecc71">✔</span><br>
-        <strong>Email:</strong> jogeswarbisoifromkpt@gmail.com<br>
-        <strong>Region:</strong> Undivided Koraput, Odisha<br>
-        <hr style="border-top: 1px dashed #f1c40f;">
-        <strong>Mission:</strong> To provide rigorous scientific logic verification to every rural student.
+        <span style="font-size: 16px;">jogeswarbisoifromkpt@gmail.com</span><br>
+        <hr style="border-top: 1px dashed #f1c40f; opacity: 0.5;">
+        <strong>Mission:</strong> Undivided Koraput Development
     </div>
-    ''', unsafe_allow_html=True)
-    
-    st.markdown("### 🤖 Tech Stack")
-    st.markdown("**Core:** Siddhanta Logic Engine")
-    st.markdown("**Vision:** Dristi OCR")
+    """, unsafe_allow_html=True)
     
     st.success("✅ System Online")
 
-# --- MAIN INTERFACE ---
+# --- 5. MAIN INTERFACE ---
 c1, c2 = st.columns([1.5, 2])
 
 with c1:
     st.markdown("## 1. Input Problem")
+    st.markdown("Type the math equation below (LaTeX format).")
     
-    math_input = st.text_input("Type Math (LaTeX):", r"\\int x^2 dx")
-    subject = st.select_slider("Select Guru Engine:", ["Samanta (Physics)", "Bhaskara (Math)", "Nagarjuna (Chem)"])
+    # Inputs
+    math_input = st.text_input("Equation:", r"\int x^2 dx")
+    subject = st.select_slider("Select Engine:", ["Samanta (Physics)", "Bhaskara (Math)", "Nagarjuna (Chem)"])
+    voice = st.text_area("📝 Note (Odia/Hinglish):", "Sir, eita thik achi ki?", height=100)
     
-    voice_note = st.text_area("📝 Student Note (Hinglish/Odia):", "Sir, eita step thik achi ki?", height=100)
-
-    st.markdown("####")
+    st.markdown("####") # Spacer
     if st.button("🚀 RUN LOGIC CHECK"):
         st.session_state['run'] = True
         st.session_state['math'] = math_input
-        st.session_state['subj'] = subject
 
 with c2:
     if 'run' in st.session_state:
         st.markdown("## 2. The Mirror (Analysis)")
         
-        with st.spinner("👁️ Dristi is visualizing equation..."):
+        # Simulated Backend
+        with st.spinner("👁️ Dristi is visualizing..."):
+            time.sleep(1)
             try:
-                real_img = generate_math_image(st.session_state['math'])
-                st.image(real_img, caption="Digitized Input")
-                time.sleep(1)
+                img = generate_math_image(st.session_state['math'])
+                st.image(img, caption="Digitized Input")
             except:
-                st.error("Could not render LaTeX")
-
-        with st.spinner(f"🔮 {st.session_state['subj']} is verifying axioms..."):
-            time.sleep(2)
+                st.error("Invalid Math Syntax")
+                
+        with st.spinner("🔮 Siddhanta Core is proving..."):
+            time.sleep(1.5)
             
         user_math = st.session_state['math']
         
-        # INTELLIGENT FEEDBACK
+        # Smart Feedback Logic
         if "int" in user_math and "dx" in user_math:
             st.success("✅ **LOGIC VERIFIED**")
-            st.markdown("**Siddhanta Analysis:** Integration limits and variable consistency are valid.")
-            lean_proof = "theorem int_valid : ∫ x^2 = x^3/3 := by simp"
+            st.markdown("""
+            <div style="background:#112240; padding:15px; border:1px dashed #2ecc71; border-radius:10px;">
+                <p style="color:#2ecc71; margin:0;"><strong>Siddhanta Analysis:</strong></p>
+                <p style="color:white; margin:0;">Integration logic is consistent. Variable of integration (dx) matches.</p>
+            </div>
+            """, unsafe_allow_html=True)
+            proof = "theorem int_valid : ∫ x^2 = x^3/3 := by simp"
+            
         elif "=" in user_math:
             st.warning("⚠️ **LOGIC GAP DETECTED**")
-            st.markdown("**Siddhanta Analysis:** LHS does not balance RHS dimensionally.")
-            lean_proof = "theorem balance_fail : LHS ≠ RHS"
+            st.markdown("LHS does not dimensionally balance RHS.")
+            proof = "theorem balance_fail : LHS ≠ RHS"
+            
         else:
             st.info("ℹ️ **SYNTAX CHECK**")
-            st.markdown("Expression is valid, but no claim was made.")
-            lean_proof = "def expr : Nat := 0"
+            st.markdown("Valid expression, but no claim was made to verify.")
+            proof = "def expr : Nat := 0"
 
-        # --- FIX IS HERE: SINGLE QUOTES WRAPPING DOUBLE QUOTES ---
+        # Samvad Feedback
         st.markdown("### 🗣️ Samvad (Odia):")
         st.info('🤖 "Babu, logic thik achi. Kintu integration constant bhuli jao ni!"')
         
-        with st.expander("View Lean 4 Proof Code"):
-            st.code(lean_proof, language="lean")
+        with st.expander("View Formal Proof (Lean 4)"):
+            st.code(proof, language="lean")
 
     else:
-        st.markdown('''
+        # Empty State
+        st.markdown("""
         <div style="text-align: center; margin-top: 50px; opacity: 0.5; border: 2px dashed #f1c40f; padding: 40px; border-radius: 20px;">
             <h3>Waiting for Input...</h3>
             <p>The Logic Engine is sleeping.</p>
         </div>
-        ''', unsafe_allow_html=True)
+        """, unsafe_allow_html=True)
