@@ -1,0 +1,6 @@
+streamlit
+supabase
+pandas
+matplotlib
+pillow
+requests
