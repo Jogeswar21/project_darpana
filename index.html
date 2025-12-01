@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Darpana - Your AI Research Partner</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat&family=Kalam&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.0/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.18.0/matter.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        :root {
+            --navy-deep: #0B1426;
+            --navy-soft: #1A2332;
+            --navy-light: #2A3441;
+            --yellow-electric: #FFD93D;
+            --green-matrix: #00FF41;
+            --white-warm: #F8F9FA;
+            --white-muted: #B8BCC0;
+            --orange-warning: #FF6B35;
+            --blue-info: #4A90E2;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Patrick Hand', 'Caveat', 'Kalam', cursive;
+            background: var(--navy-deep);
+            color: var(--white-warm);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        /* Graph Paper Background */
+        .graph-paper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+            background-image: 
+                linear-gradient(rgba(255, 217, 61, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 217, 61, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            animation: graphFloat 20s ease-in-out infinite;
+        }
+        
+        @keyframes graphFloat {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(1px, -1px); }
+            50% { transform: translate(-1px, 1px); }
+            75% { transform: translate(1px, 1px); }
+        }
+        
+        /* Navigation */
+        .nav-glass {
+            background: rgba(11, 20, 38, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--navy-light);
+        }
+        
+        .nav-link {
+            color: var(--white-muted);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link:hover {
+            color: var(--yellow-electric);
+            transform: translateY(-1px);
+        }
+        
+        .nav-link.active {
+            color: var(--yellow-electric);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--yellow-electric);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        /* Hero Section */
+        .hero-bg {
+            background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy-soft) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('./resources/hero-notebook.png') center/cover;
+            opacity: 0.3;
+            z-index: 1;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .hero-title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            color: var(--yellow-electric);
+            text-shadow: 0 4px 8px rgba(255, 217, 61, 0.3);
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes titleGlow {
+            from { text-shadow: 0 4px 8px rgba(255, 217, 61, 0.3); }
+            to { text-shadow: 0 6px 12px rgba(255, 217, 61, 0.5); }
+        }
+        
+        .hero-subtitle {
+            font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+            color: var(--white-warm);
+            margin-top: 1rem;
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: var(--yellow-electric);
+            color: var(--navy-deep);
+            border: 2px solid var(--yellow-electric);
+            padding: 16px 32px;
+            border-radius: 8px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            transform: rotate(-0.5deg);
+            box-shadow: 0 4px 8px rgba(255, 217, 61, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px) rotate(-0.5deg);
+            box-shadow: 0 6px 12px rgba(255, 217, 61, 0.4);
+        }
+        
+        .btn-primary:active {
+            background: var(--green-matrix);
+            border-color: var(--green-matrix);
+            transform: translateY(0) rotate(-0.5deg);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--yellow-electric);
+            border: 2px solid var(--yellow-electric);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 217, 61, 0.1);
+            transform: translateY(-1px);
+        }
+        
+        /* Feature Cards */
+        .feature-card {
+            background: var(--navy-soft);
+            border: 1px solid var(--navy-light);
+            border-radius: 16px;
+            padding: 32px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 217, 61, 0.1) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--yellow-electric);
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+        
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 24px;
+            filter: drop-shadow(0 4px 8px rgba(255, 217, 61, 0.3));
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1);
+            filter: drop-shadow(0 6px 12px rgba(255, 217, 61, 0.5));
+        }
+        
+        .feature-title {
+            font-size: 1.8rem;
+            color: var(--yellow-electric);
+            margin-bottom: 16px;
+        }
+        
+        .feature-description {
+            color: var(--white-muted);
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        /* Interactive Demo */
+        .demo-container {
+            background: var(--navy-soft);
+            border: 1px solid var(--navy-light);
+            border-radius: 16px;
+            padding: 32px;
+            position: relative;
+        }
+        
+        .equation-input {
+            background: var(--navy-light);
+            border: 2px solid var(--navy-light);
+            border-radius: 8px;
+            color: var(--white-warm);
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.2rem;
+            padding: 16px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .equation-input:focus {
+            outline: none;
+            border-color: var(--yellow-electric);
+            box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.1);
+        }
+        
+        .equation-output {
+            background: var(--navy-light);
+            border: 2px solid var(--green-matrix);
+            border-radius: 8px;
+            color: var(--green-matrix);
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            padding: 16px;
+            margin-top: 16px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+        }
+        
+        /* Success Stories */
+        .testimonial-card {
+            background: var(--navy-soft);
+            border-left: 4px solid var(--green-matrix);
+            padding: 24px;
+            border-radius: 8px;
+            position: relative;
+        }
+        
+        .testimonial-text {
+            font-style: italic;
+            color: var(--white-warm);
+            margin-bottom: 16px;
+        }
+        
+        .testimonial-author {
+            color: var(--green-matrix);
+            font-weight: 600;
+        }
+        
+        /* Footer */
+        .footer {
+            background: var(--navy-soft);
+            border-top: 1px solid var(--navy-light);
+            padding: 32px 0;
+            text-align: center;
+            color: var(--white-muted);
+        }
+        
+        /* Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .stagger-1 { animation-delay: 0.1s; }
+        .stagger-2 { animation-delay: 0.2s; }
+        .stagger-3 { animation-delay: 0.3s; }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .feature-card {
+                padding: 24px;
+            }
+            
+            .btn-primary {
+                padding: 12px 24px;
+                font-size: 1rem;
+            }
+        }
+        
+        /* Mathematical symbols floating animation */
+        .math-symbol {
+            position: absolute;
+            color: rgba(255, 217, 61, 0.2);
+            font-size: 2rem;
+            animation: float 15s linear infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Graph Paper Background -->
+    <div class="graph-paper"></div>
+    
+    <!-- Floating Mathematical Symbols -->
+    <div class="math-symbol" style="left: 10%; animation-delay: 0s;">∫</div>
+    <div class="math-symbol" style="left: 20%; animation-delay: 3s;">∑</div>
+    <div class="math-symbol" style="left: 30%; animation-delay: 6s;">∂</div>
+    <div class="math-symbol" style="left: 40%; animation-delay: 9s;">∇</div>
+    <div class="math-symbol" style="left: 50%; animation-delay: 12s;">∞</div>
+    <div class="math-symbol" style="left: 60%; animation-delay: 15s;">π</div>
+    <div class="math-symbol" style="left: 70%; animation-delay: 18s;">θ</div>
+    <div class="math-symbol" style="left: 80%; animation-delay: 21s;">ω</div>
+    <div class="math-symbol" style="left: 90%; animation-delay: 24s;">λ</div>
+    
+    <!-- Navigation -->
+    <nav class="nav-glass fixed top-0 left-0 right-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-yellow-electric rounded-full flex items-center justify-center">
+                        <span class="text-navy-deep font-bold text-sm">PD</span>
+                    </div>
+                    <span class="text-white-warm font-bold text-xl">Project Darpana</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="nav-link active">Home</a>
+                    <a href="dristi.html" class="nav-link">DRISTI</a>
+                    <a href="siddhanta.html" class="nav-link">SIDDHANTA</a>
+                    <a href="samvad.html" class="nav-link">SAMVAD</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button class="btn-secondary text-sm">हिन्दी</button>
+                    <button class="btn-secondary text-sm">ଓଡ଼ିଆ</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section id="home" class="hero-bg min-h-screen flex items-center pt-20">
+        <div class="hero-content container mx-auto px-6">
+            <div class="max-w-4xl">
+                <h1 class="hero-title fade-in">Project Darpana</h1>
+                <p class="hero-subtitle fade-in stagger-1">Your AI Research Partner in Scientific Discovery</p>
+                <p class="text-white-muted text-lg mt-4 mb-8 fade-in stagger-2">
+                    Where handwritten equations come alive, logic flows like poetry, and every breakthrough moment is captured in the genius notebook of scientific exploration.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 fade-in stagger-3">
+                    <button class="btn-primary" onclick="scrollToFeatures()">Start Exploring</button>
+                    <button class="btn-secondary" onclick="showDemo()">Try Demo</button>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Features Section -->
+    <section id="features" class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-yellow-electric mb-4">Three Pillars of AI Intelligence</h2>
+                <p class="text-white-muted text-lg max-w-2xl mx-auto">
+                    Discover the revolutionary AI tools that transform how Indian science students learn, analyze, and communicate complex scientific concepts.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- DRISTI Card -->
+                <div class="feature-card fade-in stagger-1">
+                    <img src="./resources/dristi-icon.png" alt="DRISTI - Vision AI" class="feature-icon">
+                    <h3 class="feature-title">DRISTI</h3>
+                    <p class="feature-description">
+                        The Eye that reads equations. Upload handwritten math and watch as AI recognizes, analyzes, and breaks down complex formulas with step-by-step explanations.
+                    </p>
+                    <div class="mt-6">
+                        <button class="btn-secondary" onclick="window.location.href='dristi.html'">
+                            Try DRISTI →
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- SIDDHANTA Card -->
+                <div class="feature-card fade-in stagger-2">
+                    <img src="./resources/siddhanta-icon.png" alt="SIDDHANTA - Logic AI" class="feature-icon">
+                    <h3 class="feature-title">SIDDHANTA</h3>
+                    <p class="feature-description">
+                        The Brain that proves truth. Build mathematical proofs with real-time validation, logical error detection, and intelligent suggestions for stronger arguments.
+                    </p>
+                    <div class="mt-6">
+                        <button class="btn-secondary" onclick="window.location.href='siddhanta.html'">
+                            Try SIDDHANTA →
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- SAMVAD Card -->
+                <div class="feature-card fade-in stagger-3">
+                    <img src="./resources/samvad-icon.png" alt="SAMVAD - Speech AI" class="feature-icon">
+                    <h3 class="feature-title">SAMVAD</h3>
+                    <p class="feature-description">
+                        The Voice that speaks Odia/Hindi. Learn scientific pronunciation, get multilingual explanations, and practice communication in your native language.
+                    </p>
+                    <div class="mt-6">
+                        <button class="btn-secondary" onclick="window.location.href='samvad.html'">
+                            Try SAMVAD →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Interactive Demo Section -->
+    <section id="demo" class="py-20 bg-navy-soft">
+        <div class="container mx-auto px-6">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-yellow-electric mb-4">See the Magic in Action</h2>
+                    <p class="text-white-muted text-lg">
+                        Try our equation recognition demo. Type any mathematical expression and watch AI understand it instantly.
+                    </p>
+                </div>
+                
+                <div class="demo-container">
+                    <div class="mb-6">
+                        <label class="block text-white-warm font-semibold mb-2">Enter an equation:</label>
+                        <input 
+                            type="text" 
+                            id="equationInput" 
+                            class="equation-input" 
+                            placeholder="e.g., ∫x²dx = x³/3 + C"
+                            oninput="processEquation()"
+                        >
+                    </div>
+                    
+                    <div class="equation-output" id="equationOutput">
+                        <span class="text-white-muted">Enter an equation to see AI analysis...</span>
+                    </div>
+                    
+                    <div class="mt-6 flex flex-wrap gap-4">
+                        <button class="btn-secondary text-sm" onclick="insertExample('∑n=1^∞ 1/n² = π²/6')">
+                            Basel Problem
+                        </button>
+                        <button class="btn-secondary text-sm" onclick="insertExample('E = mc²')">
+                            Mass-Energy
+                        </button>
+                        <button class="btn-secondary text-sm" onclick="insertExample('∇·E = ρ/ε₀')">
+                            Maxwell's Equation
+                        </button>
+                        <button class="btn-secondary text-sm" onclick="insertExample('F = GMm/r²')">
+                            Gravitation
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Success Stories -->
+    <section class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-yellow-electric mb-4">Stories of Scientific Breakthrough</h2>
+                <p class="text-white-muted text-lg">
+                    Hear from students who've transformed their learning journey with Project Darpana.
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="testimonial-card fade-in stagger-1">
+                    <p class="testimonial-text">
+                        "DRISTI helped me understand complex integrals by breaking them down step by step. It's like having a patient teacher available 24/7!"
+                    </p>
+                    <p class="testimonial-author">— Priya Sharma, Class 12, Delhi</p>
+                </div>
+                
+                <div class="testimonial-card fade-in stagger-2">
+                    <p class="testimonial-text">
+                        "SIDDHANTA caught logical errors in my physics proofs that I never noticed. My understanding of mathematical reasoning has improved dramatically."
+                    </p>
+                    <p class="testimonial-author">— Rohan Patel, IIT-JEE Aspirant</p>
+                </div>
+                
+                <div class="testimonial-card fade-in stagger-3">
+                    <p class="testimonial-text">
+                        "SAMVAD's Hindi explanations made quantum mechanics click for me. Finally, complex concepts in my native language!"
+                    </p>
+                    <p class="testimonial-author">— Ankit Kumar, B.Sc Physics, Patna</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container mx-auto px-6">
+            <p>&copy; 2024 Project Darpana. Empowering Indian science students through AI innovation.</p>
+            <p class="mt-2 text-sm">Built with passion for scientific discovery and educational excellence.</p>
+        </div>
+    </footer>
+    
+    <script src="main.js"></script>
+</body>
+</html>

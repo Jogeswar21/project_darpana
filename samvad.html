@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMVAD - Speech AI | Project Darpana</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat&family=Kalam&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.0/dist/echarts.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        :root {
+            --navy-deep: #0B1426;
+            --navy-soft: #1A2332;
+            --navy-light: #2A3441;
+            --yellow-electric: #FFD93D;
+            --green-matrix: #00FF41;
+            --white-warm: #F8F9FA;
+            --white-muted: #B8BCC0;
+            --orange-warning: #FF6B35;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Patrick Hand', 'Caveat', 'Kalam', cursive;
+            background: var(--navy-deep);
+            color: var(--white-warm);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        /* Graph Paper Background */
+        .graph-paper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+            background-image: 
+                linear-gradient(rgba(255, 217, 61, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 217, 61, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            animation: graphFloat 20s ease-in-out infinite;
+        }
+        
+        @keyframes graphFloat {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(1px, -1px); }
+            50% { transform: translate(-1px, 1px); }
+            75% { transform: translate(1px, 1px); }
+        }
+        
+        /* Navigation */
+        .nav-glass {
+            background: rgba(11, 20, 38, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--navy-light);
+        }
+        
+        .nav-link {
+            color: var(--white-muted);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link:hover {
+            color: var(--yellow-electric);
+            transform: translateY(-1px);
+        }
+        
+        .nav-link.active {
+            color: var(--yellow-electric);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--yellow-electric);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        /* Language Selector */
+        .language-selector {
+            background: var(--navy-soft);
+            border: 1px solid var(--navy-light);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .language-btn {
+            background: transparent;
+            color: var(--white-muted);
+            border: 2px solid var(--navy-light);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .language-btn:hover {
+            border-color: var(--yellow-electric);
+            color: var(--yellow-electric);
+        }
+        
+        .language-btn.active {
+            background: var(--yellow-electric);
+            color: var(--navy-deep);
+            border-color: var(--yellow-electric);
+        }
+        
+        /* Search Interface */
+        .search-card {
+            background: var(--navy-soft);
+            border: 1px solid var(--navy-light);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .search-input {
+            background: var(--navy-light);
+            border: 2px solid var(--navy-light);
+            border-radius: 8px;
+            color: var(--white-warm);
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.2rem;
+            padding: 16px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--yellow-electric);
+            box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.1);
+        }
+        
+        /* Pronunciation Interface */
+        .pronunciation-card {
+            background: var(--navy-soft);
+            border: 1px solid var(--navy-light);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            position: relative;
+        }
+        
+        .pronunciation-card.active {
+            border-color: var(--green-matrix);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+        }
+        
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin: 20px 0;
+        }
+        
+        .play-button {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--yellow-electric);
+            color: var(--navy-deep);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 2rem;
+        }
+        
+        .play-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 16px rgba(255, 217, 61, 0.4);
+        }
+        
+        .play-button:active {
+            background: var(--green-matrix);
+            transform: scale(0.95);
+        }
+        
+        .record-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--orange-warning);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.5rem;
+        }
+        
+        .record-button:hover {
+            transform: scale(1.05);
+        }
+        
+        .record-button.recording {
+            background: #ff0000;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        /* Phonetic Guide */
+        .phonetic-guide {
+            background: var(--navy-light);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+            font-family: 'Courier New', monospace;
+            color: var(--green-matrix);
+            font-size: 1.1rem;
+        }
+        
+        /* Waveform Visualization */
+        .waveform {
+            height: 60px;
+            background: var(--navy-light);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 16px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .waveform-bar {
+            width: 3px;
+            background: var(--yellow-electric);
+            margin: 0 1px;
+            border-radius: 2px;
+            transition: height 0.1s ease;
+        }
+        
+        .waveform.playing .waveform-bar {
+            animation: wave 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes wave {
+            0%, 100% { height: 20%; }
+            50% { height: 80%; }
+        }
+        
+        /* Cultural Context */
+        .context-card {
+            background: var(--navy-soft);
+            border-left: 4px solid var(--yellow-electric);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 16px 0;
+        }
+        
+        .context-title {
+            color: var(--yellow-electric);
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        /* Quiz Interface */
+        .quiz-card {
+            background: var(--navy-soft);
+            border: 1px solid var(--navy-light);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .quiz-option {
+            background: var(--navy-light);
+            border: 2px solid var(--navy-light);
+            border-radius: 8px;
+            padding: 12px;
+            margin: 8px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .quiz-option:hover {
+            border-color: var(--yellow-electric);
+            background: rgba(255, 217, 61, 0.1);
+        }
+        
+        .quiz-option.correct {
+            border-color: var(--green-matrix);
+            background: rgba(0, 255, 65, 0.1);
+        }
+        
+        .quiz-option.incorrect {
+            border-color: var(--orange-warning);
+            background: rgba(255, 107, 53, 0.1);
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: var(--yellow-electric);
+            color: var(--navy-deep);
+            border: 2px solid var(--yellow-electric);
+            padding: 16px 32px;
+            border-radius: 8px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            transform: rotate(-0.5deg);
+            box-shadow: 0 4px 8px rgba(255, 217, 61, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px) rotate(-0.5deg);
+            box-shadow: 0 6px 12px rgba(255, 217, 61, 0.4);
+        }
+        
+        .btn-primary:active {
+            background: var(--green-matrix);
+            border-color: var(--green-matrix);
+            transform: translateY(0) rotate(-0.5deg);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--yellow-electric);
+            border: 2px solid var(--yellow-electric);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 217, 61, 0.1);
+            transform: translateY(-1px);
+        }
+        
+        /* Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .stagger-1 { animation-delay: 0.1s; }
+        .stagger-2 { animation-delay: 0.2s; }
+        .stagger-3 { animation-delay: 0.3s; }
+        
+        /* Progress Indicator */
+        .progress-ring {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--green-matrix) 0deg, var(--navy-light) 0deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .progress-ring::before {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--navy-soft);
+        }
+        
+        .progress-text {
+            position: relative;
+            z-index: 1;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--green-matrix);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .audio-controls {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .play-button {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+            
+            .record-button {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Graph Paper Background -->
+    <div class="graph-paper"></div>
+    
+    <!-- Navigation -->
+    <nav class="nav-glass fixed top-0 left-0 right-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-yellow-electric rounded-full flex items-center justify-center">
+                        <span class="text-navy-deep font-bold text-sm">PD</span>
+                    </div>
+                    <span class="text-white-warm font-bold text-xl">Project Darpana</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link">Home</a>
+                    <a href="dristi.html" class="nav-link">DRISTI</a>
+                    <a href="siddhanta.html" class="nav-link">SIDDHANTA</a>
+                    <a href="samvad.html" class="nav-link active">SAMVAD</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button class="btn-secondary text-sm">हिन्दी</button>
+                    <button class="btn-secondary text-sm">ଓଡ଼ିଆ</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Header Section -->
+    <section class="pt-24 pb-12">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12">
+                <div class="flex items-center justify-center mb-6">
+                    <img src="./resources/samvad-icon.png" alt="SAMVAD" class="w-20 h-20 mr-4">
+                    <div>
+                        <h1 class="text-5xl font-bold text-yellow-electric">SAMVAD</h1>
+                        <p class="text-xl text-white-muted">The Voice that Speaks Odia/Hindi</p>
+                    </div>
+                </div>
+                <p class="text-lg text-white-muted max-w-3xl mx-auto">
+                    Learn scientific pronunciation, get multilingual explanations, and practice communication in your native language with AI-powered speech technology.
+                </p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Language Selector -->
+    <section class="pb-8">
+        <div class="container mx-auto px-6">
+            <div class="language-selector fade-in">
+                <h3 class="text-xl font-bold text-yellow-electric mb-4">Choose Your Language</h3>
+                <div class="flex flex-wrap">
+                    <button class="language-btn active" onclick="selectLanguage('english')" id="lang-english">
+                        English
+                    </button>
+                    <button class="language-btn" onclick="selectLanguage('hindi')" id="lang-hindi">
+                        हिन्दी
+                    </button>
+                    <button class="language-btn" onclick="selectLanguage('odia')" id="lang-odia">
+                        ଓଡ଼ିଆ
+                    </button>
+                </div>
+                <p class="text-white-muted text-sm mt-3">
+                    Selected language will be used for pronunciation guides and explanations
+                </p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Main Interface -->
+    <section class="pb-20">
+        <div class="container mx-auto px-6">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Main Content -->
+                <div class="lg:col-span-2 space-y-8">
+                    <!-- Search Interface -->
+                    <div class="search-card fade-in stagger-1">
+                        <h3 class="text-2xl font-bold text-yellow-electric mb-4">Scientific Term Dictionary</h3>
+                        <div class="relative">
+                            <input 
+                                type="text" 
+                                class="search-input" 
+                                placeholder="Search for a scientific term..."
+                                id="searchInput"
+                                oninput="searchTerms()"
+                            >
+                            <svg class="absolute right-4 top-1/2 transform -translate-y-1/2 w-6 h-6 text-white-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                        
+                        <!-- Search Results -->
+                        <div id="searchResults" class="mt-4" style="display: none;">
+                            <!-- Results will be populated here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Pronunciation Interface -->
+                    <div class="pronunciation-card fade-in stagger-2" id="pronunciationCard" style="display: none;">
+                        <h3 class="text-2xl font-bold text-yellow-electric mb-4">Pronunciation Guide</h3>
+                        
+                        <div class="text-center mb-6">
+                            <div class="text-4xl font-bold text-white-warm mb-2" id="currentTerm">
+                                Photosynthesis
+                            </div>
+                            <div class="text-lg text-white-muted" id="currentLanguage">
+                                English
+                            </div>
+                        </div>
+                        
+                        <!-- Phonetic Spelling -->
+                        <div class="phonetic-guide" id="phoneticGuide">
+                            /ˌfoʊtoʊˈsɪnθəsɪs/
+                        </div>
+                        
+                        <!-- Audio Controls -->
+                        <div class="audio-controls">
+                            <button class="record-button" id="recordBtn" onclick="toggleRecording()" title="Record your pronunciation">
+                                🎤
+                            </button>
+                            <button class="play-button" id="playBtn" onclick="playAudio()" title="Play correct pronunciation">
+                                ▶️
+                            </button>
+                        </div>
+                        
+                        <!-- Waveform Visualization -->
+                        <div class="waveform" id="waveform">
+                            <!-- Waveform bars will be generated here -->
+                        </div>
+                        
+                        <!-- Feedback -->
+                        <div class="text-center mt-4">
+                            <div class="text-white-muted" id="pronunciationFeedback">
+                                Click play to hear the correct pronunciation, then record yourself
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Cultural Context -->
+                    <div class="context-card fade-in stagger-3" id="contextCard" style="display: none;">
+                        <div class="context-title">🌟 Cultural Context</div>
+                        <div id="culturalContext">
+                            <!-- Cultural context will be populated here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Interactive Quiz -->
+                    <div class="quiz-card fade-in stagger-3" id="quizCard" style="display: none;">
+                        <h3 class="text-2xl font-bold text-yellow-electric mb-4">Pronunciation Quiz</h3>
+                        
+                        <div class="mb-6">
+                            <div class="text-lg text-white-warm mb-4" id="quizQuestion">
+                                How do you pronounce "Mitochondria"?
+                            </div>
+                            
+                            <div id="quizOptions">
+                                <!-- Quiz options will be populated here -->
+                            </div>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button class="btn-primary" onclick="nextQuizQuestion()">Next Question</button>
+                        </div>
+                        
+                        <!-- Progress -->
+                        <div class="mt-6 text-center">
+                            <div class="progress-ring" id="quizProgress">
+                                <div class="progress-text" id="progressText">0%</div>
+                            </div>
+                            <div class="text-white-muted mt-2">Quiz Progress</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sidebar -->
+                <div class="space-y-8">
+                    <!-- Quick Terms -->
+                    <div class="search-card fade-in stagger-2">
+                        <h3 class="text-xl font-bold text-yellow-electric mb-4">Popular Terms</h3>
+                        <div class="space-y-2">
+                            <button class="w-full text-left p-3 bg-navy-light rounded-lg hover:bg-yellow-electric hover:bg-opacity-10 transition-colors" onclick="loadTerm('photosynthesis')">
+                                <div class="text-white-warm font-semibold">Photosynthesis</div>
+                                <div class="text-white-muted text-sm">प्रकाश संश्लेषण</div>
+                            </button>
+                            
+                            <button class="w-full text-left p-3 bg-navy-light rounded-lg hover:bg-yellow-electric hover:bg-opacity-10 transition-colors" onclick="loadTerm('mitochondria')">
+                                <div class="text-white-warm font-semibold">Mitochondria</div>
+                                <div class="text-white-muted text-sm">माइटोकॉन्ड्रिया</div>
+                            </button>
+                            
+                            <button class="w-full text-left p-3 bg-navy-light rounded-lg hover:bg-yellow-electric hover:bg-opacity-10 transition-colors" onclick="loadTerm('quantum')">
+                                <div class="text-white-warm font-semibold">Quantum</div>
+                                <div class="text-white-muted text-sm">क्वांटम</div>
+                            </button>
+                            
+                            <button class="w-full text-left p-3 bg-navy-light rounded-lg hover:bg-yellow-electric hover:bg-opacity-10 transition-colors" onclick="loadTerm('entropy')">
+                                <div class="text-white-warm font-semibold">Entropy</div>
+                                <div class="text-white-muted text-sm">एन्ट्रॉपी</div>
+                            </button>
+                            
+                            <button class="w-full text-left p-3 bg-navy-light rounded-lg hover:bg-yellow-electric hover:bg-opacity-10 transition-colors" onclick="loadTerm('chlorophyll')">
+                                <div class="text-white-warm font-semibold">Chlorophyll</div>
+                                <div class="text-white-muted text-sm">क्लोरोफिल</div>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Learning Progress -->
+                    <div class="search-card fade-in stagger-3">
+                        <h3 class="text-xl font-bold text-yellow-electric mb-4">Learning Progress</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-white-warm mb-1">
+                                    <span>Pronunciation Accuracy</span>
+                                    <span id="accuracyPercent">85%</span>
+                                </div>
+                                <div class="w-full bg-navy-light rounded-full h-2">
+                                    <div class="bg-green-matrix h-2 rounded-full" style="width: 85%" id="accuracyBar"></div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="flex justify-between text-white-warm mb-1">
+                                    <span>Terms Learned</span>
+                                    <span id="termsCount">24/50</span>
+                                </div>
+                                <div class="w-full bg-navy-light rounded-full h-2">
+                                    <div class="bg-yellow-electric h-2 rounded-full" style="width: 48%" id="termsBar"></div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="flex justify-between text-white-warm mb-1">
+                                    <span>Quiz Score</span>
+                                    <span id="quizScore">92%</span>
+                                </div>
+                                <div class="w-full bg-navy-light rounded-full h-2">
+                                    <div class="bg-blue-500 h-2 rounded-full" style="width: 92%" id="quizBar"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Practice Tips -->
+                    <div class="search-card fade-in stagger-3">
+                        <h3 class="text-xl font-bold text-yellow-electric mb-4">💡 Practice Tips</h3>
+                        <div class="space-y-3 text-white-muted text-sm">
+                            <div class="flex items-start space-x-2">
+                                <span class="text-yellow-electric">•</span>
+                                <span>Practice daily for 10-15 minutes for best results</span>
+                            </div>
+                            <div class="flex items-start space-x-2">
+                                <span class="text-yellow-electric">•</span>
+                                <span>Record yourself and compare with native pronunciation</span>
+                            </div>
+                            <div class="flex items-start space-x-2">
+                                <span class="text-yellow-electric">•</span>
+                                <span>Break complex words into syllables for easier learning</span>
+                            </div>
+                            <div class="flex items-start space-x-2">
+                                <span class="text-yellow-electric">•</span>
+                                <span>Use the phonetic guide to understand sound patterns</span>
+                            </div>
+                            <div class="flex items-start space-x-2">
+                                <span class="text-yellow-electric">•</span>
+                                <span>Learn the cultural context to remember terms better</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="bg-navy-soft border-t border-navy-light py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p class="text-white-muted">&copy; 2024 Project Darpana. Empowering Indian science students through AI innovation.</p>
+        </div>
+    </footer>
+    
+    <script>
+        // SAMVAD - Speech AI Functionality
+        
+        let currentLanguage = 'english';
+        let isRecording = false;
+        let currentQuizScore = 0;
+        let totalQuizQuestions = 0;
+        
+        // Scientific terms database
+        const scientificTerms = {
+            photosynthesis: {
+                english: {
+                    term: 'Photosynthesis',
+                    phonetic: '/ˌfoʊtoʊˈsɪnθəsɪs/',
+                    definition: 'The process by which green plants and some other organisms use sunlight to synthesize foods with the help of chlorophyll pigment.',
+                    culturalContext: 'This term comes from Greek "photo" (light) and "synthesis" (putting together). In ancient India, the concept was understood through the relationship between sunlight and plant growth.'
+                },
+                hindi: {
+                    term: 'प्रकाश संश्लेषण',
+                    phonetic: '/prəˈkaːʃ sənʃˈleːʃən/',
+                    definition: 'वह प्रक्रिया जिसमें हरे पौधे और कुछ अन्य जीव सूर्य के प्रकाश का उपयोग करके क्लोरोफिल वर्णक की सहायता से भोजन संश्लेषित करते हैं।',
+                    culturalContext: 'प्राचीन भारतीय ग्रंथों में सूर्य के प्रकाश और वनस्पति वृद्धि के बीच संबंध को समझा गया था।'
+                },
+                odia: {
+                    term: 'ପ୍ରକାଶ ସଂଶ୍ଲେଷଣ',
+                    phonetic: '/proˈkaʃ sɔŋˈsleːʃɔn/',
+                    definition: 'ସେଇ ପ୍ରକ୍ରିୟା ଯାହାରେ ସବୁଜ ଗଛ ଓ କେତେକ ଅନ୍ୟ ଜୀବ ସୂର୍ଯ୍ୟ ପ୍ରକାଶ ବ୍ୟବହାର କରି କ୍ଲୋରୋଫିଲ୍ ରଙ୍ଗର ସାହାଯ୍ୟରେ ଖାଦ୍ୟ ସଂଶ୍ଲେଷଣ କରନ୍ତି।',
+                    culturalContext: 'ପ୍ରାଚୀନ ଓଡ଼ିଆ ସାହିତ୍ୟରେ ସୂର୍ଯ୍ୟ ଓ ଗଛ ବିକାଶ ମଧ୍ୟର ସମ୍ପର୍କ ବିଷୟରେ ଲେଖାଯାଇଛି।'
+                }
+            },
+            mitochondria: {
+                english: {
+                    term: 'Mitochondria',
+                    phonetic: '/ˌmaɪtoʊˈkɑːndriə/',
+                    definition: 'Organelles found in the cytoplasm of eukaryotic cells that are the site of cellular respiration and energy production.',
+                    culturalContext: 'From Greek "mitos" (thread) and "chondros" (granule). These powerhouses of cells were first observed in the 19th century.'
+                },
+                hindi: {
+                    term: 'माइटोकॉन्ड्रिया',
+                    phonetic: '/ˈmaɪtoʊkɔːnˈdriːə/',
+                    definition: 'यूकेरियोटिक कोशिकाओं के साइटोप्लाज्म में पाए जाने वाले कोशिका अंग जो कोशिकीय श्वसन और ऊर्जा उत्पादन का स्थल हैं।',
+                    culturalContext: 'ग्रीक शब्द "माइटोस" (धागा) और "कॉन्ड्रोस" (कण) से बना है।'
+                },
+                odia: {
+                    term: 'ମାଇଟୋକଣ୍ଡ୍ରିଆ',
+                    phonetic: '/ˈmaɪtoʊkɔnˈdriːə/',
+                    definition: 'ଯୁକାରିଓଟିକ୍ କୋଷର ସାଇଟୋପ୍ଲାଜମରେ ଥିବା କୋଷ ଅଙ୍ଗ ଯାହା କୋଷ ଶ୍ୱାସକ୍ରିୟା ଓ ଶକ୍ତି ଉତ୍ପାଦନ ପାଇଁ ସ୍ଥଳ।',
+                    culturalContext: 'ଗ୍ରୀକ ଶବ୍ଦ "ମାଇଟୋସ" (ସୂତା) ଓ "କୋଣ୍ଡ୍ରୋସ" (ଦାଣା)ରୁ ଗଠିତ।'
+                }
+            },
+            quantum: {
+                english: {
+                    term: 'Quantum',
+                    phonetic: '/ˈkwɑːntəm/',
+                    definition: 'The minimum amount of any physical entity involved in an interaction, representing the discrete nature of energy and matter at microscopic scales.',
+                    culturalContext: 'From Latin "quantus" meaning "how much". The quantum theory revolutionized our understanding of the physical world in the 20th century.'
+                },
+                hindi: {
+                    term: 'क्वांटम',
+                    phonetic: '/ˈkʋaːntəm/',
+                    definition: 'किसी भी भौतिक इकाई की न्यूनतम मात्रा जो किसी अन्योन्यक्रिया में शामिल होती है, सूक्ष्म स्तर पर ऊर्जा और पदार्थ की विविक्त प्रकृति को दर्शाती है।',
+                    culturalContext: 'लैटिन शब्द "क्वांटस" से, जिसका अर्थ है "कितना"।'
+                },
+                odia: {
+                    term: 'କ୍ୱାଣ୍ଟମ୍',
+                    phonetic: '/ˈkʋaːntəm/',
+                    definition: 'କୌଣସି ଭୌତିକ ଏକାକୀର ନ୍ୟୁନତମ ପରିମାଣ ଯାହା କୌଣସି ପରସ୍ପର କ୍ରିୟାରେ ସାମିଲ ହୁଏ, ସୂକ୍ଷ୍ମ ସ୍ତରରେ ଶକ୍ତି ଓ ପଦାର୍ଥର ବିଚ୍ଛିନ୍ନ ସ୍ୱଭାବକୁ ଦର୍ଶାଏ।',
+                    culturalContext: 'ଲାଟିନ୍ ଶବ୍ଦ "କ୍ୱାଣ୍ଟୁସ"ରୁ, ଯାହାର ଅର୍ଥ "କେତେ"।'
+                }
+            },
+            entropy: {
+                english: {
+                    term: 'Entropy',
+                    phonetic: '/ˈentrəpi/',
+                    definition: 'A measure of disorder or randomness in a thermodynamic system, representing the amount of energy unavailable to do work.',
+                    culturalContext: 'Coined by Rudolf Clausius in 1865 from Greek "en-" (in) and "trope" (transformation).'
+                },
+                hindi: {
+                    term: 'एन्ट्रॉपी',
+                    phonetic: '/ˈentroʊpiː/',
+                    definition: 'एक थर्मोडायनामिक प्रणाली में अव्यवस्था या यादृच्छिकता का माप, कार्य करने के लिए अनुपलब्ध ऊर्जा की मात्रा को दर्शाता है।',
+                    culturalContext: '1865 में रुडोल्फ क्लाउसियस द्वारा ग्रीक "एन-" (में) और "ट्रोपे" (रूपांतरण) से बनाया गया।'
+                },
+                odia: {
+                    term: 'ଏଣ୍ଟ୍ରୋପି',
+                    phonetic: '/ˈentroʊpiː/',
+                    definition: 'ଏକ ଥର୍ମୋଡାଇନାମିକ୍ ତନ୍ତ୍ରରେ ଅବ୍ୟବସ୍ଥା କିମ୍ବା ଯାଦୃଚ୍ଛିକତାର ମାପ, କାମ କରିବା ପାଇଁ ଅସୁଲଭ ଶକ୍ତିର ପରିମାଣକୁ ଦର୍ଶାଏ।',
+                    culturalContext: '1865 ରେ ରୁଡୋଲ୍ଫ କ୍ଲାଉସିଉସ୍ ଦ୍ୱାରା ଗ୍ରୀକ୍ "ଏନ-" (ଭିତରେ) ଓ "ଟ୍ରୋପେ" (ରୂପାନ୍ତର)ରୁ ସୃଷ୍ଟି।'
+                }
+            },
+            chlorophyll: {
+                english: {
+                    term: 'Chlorophyll',
+                    phonetic: '/ˈklɔːrəfɪl/',
+                    definition: 'A green pigment found in plants and algae that is essential for photosynthesis, absorbing light energy from the sun.',
+                    cultural_context: 'From Greek "chloros" (green) and "phyllon" (leaf). This pigment gives plants their characteristic green color.'
+                },
+                hindi: {
+                    term: 'क्लोरोफिल',
+                    phonetic: '/ˈkloʊroʊfɪl/',
+                    definition: 'पौधों और शैवाल में पाया जाने वाला हरा वर्णक जो प्रकाश संश्लेषण के लिए आवश्यक है, सूर्य से प्रकाश ऊर्जा को अवशोषित करता है।',
+                    cultural_context: 'ग्रीक "क्लोरोस" (हरा) और "फाइलन" (पत्ती) से। यह वर्णक पौधों को उनका विशेष हरा रंग देता है।'
+                },
+                odia: {
+                    term: 'କ୍ଲୋରୋଫିଲ୍',
+                    phonetic: '/ˈkloʊroʊfɪl/',
+                    definition: 'ଗଛ ଓ ଶୈବାଳରେ ପାଓୟାଯାଉଥିବା ସବୁଜ ରଙ୍ଗ ଯାହା ପ୍ରକାଶ ସଂଶ୍ଳେଷଣ ପାଇଁ ଆବଶ୍ୟକ, ସୂର୍ଯ୍ୟରୁ ପ୍ରକାଶ ଶକ୍ତି ଗ୍ରହଣ କରେ।',
+                    cultural_context: 'ଗ୍ରୀକ୍ "କ୍ଲୋରୋସ" (ସବୁଜ) ଓ "ଫାଇଲନ୍" (ପତ୍ର)ରୁ। ଏହି ରଙ୍ଗ ଗଛକୁ ସେମାନଙ୍କର ବିଶିଷ୍ଟ ସବୁଜ ରଙ୍ଗ ଦିଏ।'
+                }
+            }
+        };
+        
+        // Quiz questions database
+        const quizQuestions = [
+            {
+                question: "How do you pronounce 'Mitochondria'?",
+                options: [
+                    { text: "my-toh-KON-dree-ah", correct: true },
+                    { text: "my-toh-KON-dree-uh", correct: false },
+                    { text: "my-toh-KAHN-dree-ah", correct: false },
+                    { text: "my-toh-KON-dry-ah", correct: false }
+                ]
+            },
+            {
+                question: "What is the correct pronunciation of 'Quantum'?",
+                options: [
+                    { text: "KWAN-tum", correct: false },
+                    { text: "KWAHN-tum", correct: true },
+                    { text: "KWAN-tuhm", correct: false },
+                    { text: "KWAHN-tuhm", correct: false }
+                ]
+            },
+            {
+                question: "How do you say 'Photosynthesis'?",
+                options: [
+                    { text: "foh-toh-SIN-thuh-sis", correct: false },
+                    { text: "foh-toh-SIN-theh-sis", correct: true },
+                    { text: "foh-toh-sin-THUH-sis", correct: false },
+                    { text: "FOH-toh-sin-theh-sis", correct: false }
+                ]
+            },
+            {
+                question: "What is the correct way to pronounce 'Entropy'?",
+                options: [
+                    { text: "EN-troh-pee", correct: true },
+                    { text: "en-TROH-pee", correct: false },
+                    { text: "EN-truh-pee", correct: false },
+                    { text: "en-TROH-pie", correct: false }
+                ]
+            }
+        ];
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeWaveform();
+            loadRandomQuizQuestion();
+        });
+        
+        function selectLanguage(language) {
+            // Update active language button
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`lang-${language}`).classList.add('active');
+            
+            currentLanguage = language;
+            
+            // Update current term display if a term is selected
+            const currentTermElement = document.getElementById('currentTerm');
+            if (currentTermElement && currentTermElement.dataset.term) {
+                loadTerm(currentTermElement.dataset.term);
+            }
+        }
+        
+        function searchTerms() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const resultsContainer = document.getElementById('searchResults');
+            
+            if (!query) {
+                resultsContainer.style.display = 'none';
+                return;
+            }
+            
+            // Find matching terms
+            const matches = Object.keys(scientificTerms).filter(term => 
+                term.toLowerCase().includes(query) ||
+                scientificTerms[term].english.term.toLowerCase().includes(query) ||
+                scientificTerms[term].hindi.term.toLowerCase().includes(query) ||
+                scientificTerms[term].odia.term.toLowerCase().includes(query)
+            );
+            
+            if (matches.length === 0) {
+                resultsContainer.innerHTML = '<div class="text-white-muted text-center py-4">No terms found</div>';
+                resultsContainer.style.display = 'block';
+                return;
+            }
+            
+            // Display results
+            let resultsHTML = '<div class="space-y-2">';
+            matches.forEach(term => {
+                const termData = scientificTerms[term];
+                resultsHTML += `
+                    <button class="w-full text-left p-3 bg-navy-light rounded-lg hover:bg-yellow-electric hover:bg-opacity-10 transition-colors" onclick="loadTerm('${term}')">
+                        <div class="text-white-warm font-semibold">${termData.english.term}</div>
+                        <div class="text-white-muted text-sm">${termData.hindi.term} • ${termData.odia.term}</div>
+                    </button>
+                `;
+            });
+            resultsHTML += '</div>';
+            
+            resultsContainer.innerHTML = resultsHTML;
+            resultsContainer.style.display = 'block';
+            
+            // Animate results
+            anime({
+                targets: resultsContainer,
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 300,
+                easing: 'easeOutQuad'
+            });
+        }
+        
+        function loadTerm(termKey) {
+            const termData = scientificTerms[termKey];
+            if (!termData) return;
+            
+            const data = termData[currentLanguage] || termData.english;
+            
+            // Update pronunciation card
+            document.getElementById('currentTerm').textContent = data.term;
+            document.getElementById('currentTerm').dataset.term = termKey;
+            document.getElementById('currentLanguage').textContent = currentLanguage.charAt(0).toUpperCase() + currentLanguage.slice(1);
+            document.getElementById('phoneticGuide').textContent = data.phonetic;
+            
+            // Show pronunciation card
+            const pronunciationCard = document.getElementById('pronunciationCard');
+            pronunciationCard.style.display = 'block';
+            pronunciationCard.classList.add('active');
+            
+            // Update cultural context
+            document.getElementById('culturalContext').innerHTML = `
+                <p>${data.culturalContext}</p>
+                <div class="mt-3 text-white-warm font-semibold">Definition:</div>
+                <p>${data.definition}</p>
+            `;
+            
+            // Show context card
+            document.getElementById('contextCard').style.display = 'block';
+            
+            // Clear search input
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchResults').style.display = 'none';
+            
+            // Reset feedback
+            document.getElementById('pronunciationFeedback').textContent = 'Click play to hear the correct pronunciation, then record yourself';
+            
+            // Animate cards
+            anime({
+                targets: [pronunciationCard, document.getElementById('contextCard')],
+                opacity: [0, 1],
+                translateY: [30, 0],
+                duration: 500,
+                easing: 'easeOutQuad'
+            });
+        }
+        
+        function initializeWaveform() {
+            const waveform = document.getElementById('waveform');
+            
+            // Create waveform bars
+            for (let i = 0; i < 50; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'waveform-bar';
+                bar.style.height = Math.random() * 60 + 10 + '%';
+                bar.style.animationDelay = Math.random() * 2 + 's';
+                waveform.appendChild(bar);
+            }
+        }
+        
+        function playAudio() {
+            const waveform = document.getElementById('waveform');
+            const playBtn = document.getElementById('playBtn');
+            
+            // Add playing class
+            waveform.classList.add('playing');
+            playBtn.textContent = '⏸️';
+            
+            // Simulate audio playback
+            setTimeout(() => {
+                waveform.classList.remove('playing');
+                playBtn.textContent = '▶️';
+                
+                // Show feedback
+                document.getElementById('pronunciationFeedback').textContent = 'Now try recording your pronunciation!';
+            }, 3000);
+            
+            // Animate play button
+            anime({
+                targets: playBtn,
+                scale: [1, 1.1, 1],
+                duration: 300,
+                easing: 'easeOutQuad'
+            });
+        }
+        
+        function toggleRecording() {
+            const recordBtn = document.getElementById('recordBtn');
+            const waveform = document.getElementById('waveform');
+            
+            if (isRecording) {
+                // Stop recording
+                isRecording = false;
+                recordBtn.classList.remove('recording');
+                recordBtn.textContent = '🎤';
+                waveform.classList.remove('playing');
+                
+                // Simulate AI analysis
+                setTimeout(() => {
+                    const accuracy = Math.random() * 30 + 70; // 70-100%
+                    const feedback = accuracy > 85 ? 
+                        `🎉 Excellent! ${Math.round(accuracy)}% accuracy` : 
+                        accuracy > 70 ? 
+                        `👍 Good! ${Math.round(accuracy)}% accuracy` :
+                        `💪 Keep practicing! ${Math.round(accuracy)}% accuracy`;
+                    
+                    document.getElementById('pronunciationFeedback').textContent = feedback;
+                    
+                    // Update progress
+                    updateProgress('accuracy', Math.round(accuracy));
+                }, 1500);
+                
+            } else {
+                // Start recording
+                isRecording = true;
+                recordBtn.classList.add('recording');
+                waveform.classList.add('playing');
+                document.getElementById('pronunciationFeedback').textContent = 'Recording... Speak now!';
+            }
+        }
+        
+        function loadRandomQuizQuestion() {
+            const randomQuestion = quizQuestions[Math.floor(Math.random() * quizQuestions.length)];
+            
+            document.getElementById('quizQuestion').textContent = randomQuestion.question;
+            
+            const optionsContainer = document.getElementById('quizOptions');
+            optionsContainer.innerHTML = '';
+            
+            randomQuestion.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'quiz-option';
+                optionElement.textContent = option.text;
+                optionElement.onclick = () => selectQuizOption(index, option.correct);
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Show quiz card
+            document.getElementById('quizCard').style.display = 'block';
+            
+            totalQuizQuestions++;
+        }
+        
+        function selectQuizOption(selectedIndex, isCorrect) {
+            const options = document.querySelectorAll('.quiz-option');
+            
+            options.forEach((option, index) => {
+                if (index === selectedIndex) {
+                    option.classList.add(isCorrect ? 'correct' : 'incorrect');
+                } else if (quizQuestions[0].options[index].correct) {
+                    option.classList.add('correct');
+                }
+                option.style.pointerEvents = 'none';
+            });
+            
+            if (isCorrect) {
+                currentQuizScore++;
+            }
+            
+            // Update progress
+            const progressPercent = Math.round((currentQuizScore / totalQuizQuestions) * 100);
+            document.getElementById('progressText').textContent = progressPercent + '%';
+            
+            // Update progress ring
+            const degrees = (progressPercent / 100) * 360;
+            document.getElementById('quizProgress').style.background = 
+                `conic-gradient(var(--green-matrix) ${degrees}deg, var(--navy-light) ${degrees}deg)`;
+            
+            // Enable next question button
+            setTimeout(() => {
+                options.forEach(option => {
+                    option.style.pointerEvents = 'auto';
+                    option.classList.remove('correct', 'incorrect');
+                });
+                
+                loadRandomQuizQuestion();
+            }, 2000);
+        }
+        
+        function nextQuizQuestion() {
+            loadRandomQuizQuestion();
+        }
+        
+        function updateProgress(type, value) {
+            switch (type) {
+                case 'accuracy':
+                    document.getElementById('accuracyPercent').textContent = value + '%';
+                    document.getElementById('accuracyBar').style.width = value + '%';
+                    break;
+                case 'terms':
+                    const termsValue = Math.min(value, 50);
+                    document.getElementById('termsCount').textContent = termsValue + '/50';
+                    document.getElementById('termsBar').style.width = (termsValue / 50 * 100) + '%';
+                    break;
+                case 'quiz':
+                    document.getElementById('quizScore').textContent = value + '%';
+                    document.getElementById('quizBar').style.width = value + '%';
+                    break;
+            }
+        }
+        
+        function showLanguageComingSoon(feature) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-24 right-6 bg-yellow-electric text-navy-deep px-6 py-3 rounded-lg font-semibold z-50 transform translate-x-full transition-transform duration-300';
+            notification.textContent = `${feature} coming soon!`;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        // Add event listeners for language buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.btn-secondary').forEach(btn => {
+                if (btn.textContent.includes('हिन्दी') || btn.textContent.includes('ଓଡ଼ିଆ')) {
+                    btn.addEventListener('click', () => {
+                        showLanguageComingSoon(btn.textContent.trim());
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

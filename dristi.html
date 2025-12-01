@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DRISTI - Vision AI | Project Darpana</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat&family=Kalam&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.0/dist/echarts.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        :root {
+            --navy-deep: #0B1426;
+            --navy-soft: #1A2332;
+            --navy-light: #2A3441;
+            --yellow-electric: #FFD93D;
+            --green-matrix: #00FF41;
+            --white-warm: #F8F9FA;
+            --white-muted: #B8BCC0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Patrick Hand', 'Caveat', 'Kalam', cursive;
+            background: var(--navy-deep);
+            color: var(--white-warm);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        /* Graph Paper Background */
+        .graph-paper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+            background-image: 
+                linear-gradient(rgba(255, 217, 61, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 217, 61, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            animation: graphFloat 20s ease-in-out infinite;
+        }
+        
+        @keyframes graphFloat {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(1px, -1px); }
+            50% { transform: translate(-1px, 1px); }
+            75% { transform: translate(1px, 1px); }
+        }
+        
+        /* Navigation */
+        .nav-glass {
+            background: rgba(11, 20, 38, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--navy-light);
+        }
+        
+        .nav-link {
+            color: var(--white-muted);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link:hover {
+            color: var(--yellow-electric);
+            transform: translateY(-1px);
+        }
+        
+        .nav-link.active {
+            color: var(--yellow-electric);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--yellow-electric);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        /* Upload Zone */
+        .upload-zone {
+            border: 3px dashed var(--yellow-electric);
+            border-radius: 16px;
+            background: var(--navy-soft);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 217, 61, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .upload-zone:hover::before {
+            left: 100%;
+        }
+        
+        .upload-zone:hover {
+            border-color: var(--green-matrix);
+            background: rgba(26, 35, 50, 0.8);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(255, 217, 61, 0.2);
+        }
+        
+        .upload-zone.dragover {
+            border-color: var(--green-matrix);
+            background: rgba(0, 255, 65, 0.1);
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: var(--yellow-electric);
+            color: var(--navy-deep);
+            border: 2px solid var(--yellow-electric);
+            padding: 16px 32px;
+            border-radius: 8px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            transform: rotate(-0.5deg);
+            box-shadow: 0 4px 8px rgba(255, 217, 61, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px) rotate(-0.5deg);
+            box-shadow: 0 6px 12px rgba(255, 217, 61, 0.4);
+        }
+        
+        .btn-primary:active {
+            background: var(--green-matrix);
+            border-color: var(--green-matrix);
+            transform: translateY(0) rotate(-0.5deg);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--yellow-electric);
+            border: 2px solid var(--yellow-electric);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 217, 61, 0.1);
+            transform: translateY(-1px);
+        }
+        
+        /* Recognition Display */
+        .recognition-card {
+            background: var(--navy-soft);
+            border: 1px solid var(--navy-light);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+        
+        .recognition-card.active {
+            border-color: var(--green-matrix);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+        }
+        
+        .confidence-meter {
+            height: 8px;
+            background: var(--navy-light);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--orange-warning), var(--yellow-electric), var(--green-matrix));
+            border-radius: 4px;
+            transition: width 1s ease;
+            position: relative;
+        }
+        
+        .confidence-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: confidenceShine 2s ease-in-out infinite;
+        }
+        
+        @keyframes confidenceShine {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+        }
+        
+        /* Image Preview */
+        .image-preview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            border: 2px solid var(--navy-light);
+            background: var(--navy-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white-muted);
+            font-size: 1.1rem;
+        }
+        
+        .image-preview img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 6px;
+        }
+        
+        /* Scanning Animation */
+        .scanning-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--yellow-electric), transparent);
+            animation: scan 2s ease-in-out infinite;
+            opacity: 0;
+        }
+        
+        @keyframes scan {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(300px); opacity: 1; }
+        }
+        
+        .scanning .scanning-line {
+            opacity: 1;
+        }
+        
+        /* History Panel */
+        .history-item {
+            background: var(--navy-light);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--yellow-electric);
+        }
+        
+        .history-item:hover {
+            background: rgba(255, 217, 61, 0.1);
+            transform: translateX(4px);
+        }
+        
+        /* Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .stagger-1 { animation-delay: 0.1s; }
+        .stagger-2 { animation-delay: 0.2s; }
+        .stagger-3 { animation-delay: 0.3s; }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .upload-zone {
+                padding: 24px;
+            }
+            
+            .recognition-card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Graph Paper Background -->
+    <div class="graph-paper"></div>
+    
+    <!-- Navigation -->
+    <nav class="nav-glass fixed top-0 left-0 right-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-yellow-electric rounded-full flex items-center justify-center">
+                        <span class="text-navy-deep font-bold text-sm">PD</span>
+                    </div>
+                    <span class="text-white-warm font-bold text-xl">Project Darpana</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link">Home</a>
+                    <a href="dristi.html" class="nav-link active">DRISTI</a>
+                    <a href="siddhanta.html" class="nav-link">SIDDHANTA</a>
+                    <a href="samvad.html" class="nav-link">SAMVAD</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button class="btn-secondary text-sm">हिन्दी</button>
+                    <button class="btn-secondary text-sm">ଓଡ଼ିଆ</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Header Section -->
+    <section class="pt-24 pb-12">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12">
+                <div class="flex items-center justify-center mb-6">
+                    <img src="./resources/dristi-icon.png" alt="DRISTI" class="w-20 h-20 mr-4">
+                    <div>
+                        <h1 class="text-5xl font-bold text-yellow-electric">DRISTI</h1>
+                        <p class="text-xl text-white-muted">The Eye that Reads Equations</p>
+                    </div>
+                </div>
+                <p class="text-lg text-white-muted max-w-3xl mx-auto">
+                    Upload handwritten mathematical equations and watch as AI recognizes, analyzes, and breaks down complex formulas with step-by-step explanations.
+                </p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Main Interface -->
+    <section class="pb-20">
+        <div class="container mx-auto px-6">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Upload and Recognition Panel -->
+                <div class="lg:col-span-2 space-y-8">
+                    <!-- Upload Zone -->
+                    <div class="upload-zone p-12 text-center relative" id="uploadZone">
+                        <div class="scanning-line" id="scanningLine"></div>
+                        <div class="mb-6">
+                            <svg class="w-16 h-16 mx-auto text-yellow-electric mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                            </svg>
+                            <h3 class="text-2xl font-bold text-yellow-electric mb-2">Upload Your Equation</h3>
+                            <p class="text-white-muted">Drag and drop an image or click to browse</p>
+                        </div>
+                        
+                        <input type="file" id="fileInput" class="hidden" accept="image/*" onchange="handleFileUpload(event)">
+                        
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center mb-6">
+                            <button class="btn-primary" onclick="document.getElementById('fileInput').click()">
+                                Choose Image
+                            </button>
+                            <button class="btn-secondary" onclick="simulateCameraCapture()">
+                                📷 Camera Capture
+                            </button>
+                        </div>
+                        
+                        <p class="text-sm text-white-muted">
+                            Supports JPG, PNG, GIF • Max size: 10MB
+                        </p>
+                    </div>
+                    
+                    <!-- Image Preview -->
+                    <div class="recognition-card" id="imagePreviewCard" style="display: none;">
+                        <h3 class="text-xl font-bold text-yellow-electric mb-4">Uploaded Image</h3>
+                        <div class="image-preview" id="imagePreview">
+                            <span>No image uploaded</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Recognition Results -->
+                    <div class="recognition-card" id="recognitionCard" style="display: none;">
+                        <h3 class="text-xl font-bold text-yellow-electric mb-4">AI Recognition Results</h3>
+                        
+                        <div class="mb-6">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-white-warm font-semibold">Recognition Confidence</span>
+                                <span class="text-green-matrix font-bold" id="confidenceText">0%</span>
+                            </div>
+                            <div class="confidence-meter">
+                                <div class="confidence-fill" id="confidenceFill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-white-warm font-semibold mb-2">Recognized Equation</label>
+                            <div class="bg-navy-light border-2 border-green-matrix rounded-lg p-4 text-green-matrix font-mono text-lg" id="recognizedEquation">
+                                Upload an image to see recognition results
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-white-warm font-semibold mb-2">Step-by-Step Analysis</label>
+                            <div class="space-y-3" id="analysisSteps">
+                                <div class="text-white-muted">Analysis will appear here...</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3">
+                            <button class="btn-secondary" onclick="exportResult('latex')">Export LaTeX</button>
+                            <button class="btn-secondary" onclick="exportResult('mathml')">Export MathML</button>
+                            <button class="btn-secondary" onclick="saveToLibrary()">Save to Library</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sidebar -->
+                <div class="space-y-8">
+                    <!-- Quick Examples -->
+                    <div class="recognition-card">
+                        <h3 class="text-xl font-bold text-yellow-electric mb-4">Try Quick Examples</h3>
+                        <div class="space-y-3">
+                            <button class="w-full text-left p-3 bg-navy-light rounded-lg hover:bg-yellow-electric hover:bg-opacity-10 transition-colors" onclick="loadExample('integral')">
+                                <div class="text-white-warm font-semibold">∫x²dx = x³/3 + C</div>
+                                <div class="text-white-muted text-sm">Basic Integration</div>
+                            </button>
+                            
+                            <button class="w-full text-left p-3 bg-navy-light rounded-lg hover:bg-yellow-electric hover:bg-opacity-10 transition-colors" onclick="loadExample('quadratic')">
+                                <div class="text-white-warm font-semibold">ax² + bx + c = 0</div>
+                                <div class="text-white-muted text-sm">Quadratic Formula</div>
+                            </button>
+                            
+                            <button class="w-full text-left p-3 bg-navy-light rounded-lg hover:bg-yellow-electric hover:bg-opacity-10 transition-colors" onclick="loadExample('einstein')">
+                                <div class="text-white-warm font-semibold">E = mc²</div>
+                                <div class="text-white-muted text-sm">Mass-Energy Equivalence</div>
+                            </button>
+                            
+                            <button class="w-full text-left p-3 bg-navy-light rounded-lg hover:bg-yellow-electric hover:bg-opacity-10 transition-colors" onclick="loadExample('pythagorean')">
+                                <div class="text-white-warm font-semibold">a² + b² = c²</div>
+                                <div class="text-white-muted text-sm">Pythagorean Theorem</div>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Recognition History -->
+                    <div class="recognition-card">
+                        <h3 class="text-xl font-bold text-yellow-electric mb-4">Recent Recognitions</h3>
+                        <div id="historyContainer">
+                            <div class="text-white-muted text-center py-8">
+                                No recent recognitions
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tips and Help -->
+                    <div class="recognition-card">
+                        <h3 class="text-xl font-bold text-yellow-electric mb-4">💡 Pro Tips</h3>
+                        <div class="space-y-3 text-white-muted text-sm">
+                            <div class="flex items-start space-x-2">
+                                <span class="text-yellow-electric">•</span>
+                                <span>Use dark ink on white paper for best results</span>
+                            </div>
+                            <div class="flex items-start space-x-2">
+                                <span class="text-yellow-electric">•</span>
+                                <span>Ensure good lighting when capturing images</span>
+                            </div>
+                            <div class="flex items-start space-x-2">
+                                <span class="text-yellow-electric">•</span>
+                                <span>Write equations clearly with proper spacing</span>
+                            </div>
+                            <div class="flex items-start space-x-2">
+                                <span class="text-yellow-electric">•</span>
+                                <span>Avoid shadows and reflections on the paper</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="bg-navy-soft border-t border-navy-light py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p class="text-white-muted">&copy; 2024 Project Darpana. Empowering Indian science students through AI innovation.</p>
+        </div>
+    </footer>
+    
+    <script>
+        // DRISTI - Vision AI Functionality
+        
+        let recognitionHistory = [];
+        let currentRecognition = null;
+        
+        // Initialize drag and drop
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadZone = document.getElementById('uploadZone');
+            
+            // Drag and drop events
+            uploadZone.addEventListener('dragover', handleDragOver);
+            uploadZone.addEventListener('dragleave', handleDragLeave);
+            uploadZone.addEventListener('drop', handleDrop);
+            
+            // Load sample history
+            loadSampleHistory();
+        });
+        
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('dragover');
+        }
+        
+        function handleDragLeave(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('dragover');
+        }
+        
+        function handleDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                processImageFile(files[0]);
+            }
+        }
+        
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                processImageFile(file);
+            }
+        }
+        
+        function processImageFile(file) {
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                alert('Please upload a valid image file.');
+                return;
+            }
+            
+            // Validate file size (10MB limit)
+            if (file.size > 10 * 1024 * 1024) {
+                alert('File size must be less than 10MB.');
+                return;
+            }
+            
+            // Show image preview
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                showImagePreview(e.target.result);
+                simulateRecognition(e.target.result);
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function showImagePreview(imageSrc) {
+            const previewCard = document.getElementById('imagePreviewCard');
+            const preview = document.getElementById('imagePreview');
+            
+            preview.innerHTML = `<img src="${imageSrc}" alt="Uploaded equation">`;
+            previewCard.style.display = 'block';
+            
+            // Animate card appearance
+            anime({
+                targets: previewCard,
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 500,
+                easing: 'easeOutQuad'
+            });
+        }
+        
+        function simulateRecognition(imageSrc) {
+            const recognitionCard = document.getElementById('recognitionCard');
+            const scanningLine = document.getElementById('scanningLine');
+            
+            // Show recognition card
+            recognitionCard.style.display = 'block';
+            recognitionCard.classList.add('active');
+            
+            // Start scanning animation
+            document.getElementById('uploadZone').classList.add('scanning');
+            
+            // Simulate AI processing
+            setTimeout(() => {
+                // Stop scanning
+                document.getElementById('uploadZone').classList.remove('scanning');
+                
+                // Generate mock recognition result
+                const mockResult = generateMockRecognition();
+                displayRecognitionResult(mockResult);
+                
+                // Add to history
+                addToHistory(mockResult, imageSrc);
+                
+            }, 3000);
+        }
+        
+        function generateMockRecognition() {
+            const equations = [
+                {
+                    equation: '∫x²dx = x³/3 + C',
+                    type: 'Integral Calculus',
+                    confidence: 0.95,
+                    steps: [
+                        'Detected integral symbol ∫',
+                        'Identified integrand as x²',
+                        'Applied power rule for integration',
+                        'Added constant of integration C',
+                        'Verified dimensional consistency'
+                    ]
+                },
+                {
+                    equation: 'ax² + bx + c = 0',
+                    type: 'Quadratic Equation',
+                    confidence: 0.92,
+                    steps: [
+                        'Recognized quadratic form',
+                        'Identified coefficients a, b, c',
+                        'Detected equality to zero',
+                        'Ready for quadratic formula application',
+                        'Standard form verified'
+                    ]
+                },
+                {
+                    equation: 'E = mc²',
+                    type: 'Physics Equation',
+                    confidence: 0.98,
+                    steps: [
+                        'Identified Einstein\'s mass-energy equation',
+                        'Recognized energy symbol E',
+                        'Detected mass symbol m',
+                        'Identified speed of light c',
+                        'Verified famous physics relationship'
+                    ]
+                }
+            ];
+            
+            return equations[Math.floor(Math.random() * equations.length)];
+        }
+        
+        function displayRecognitionResult(result) {
+            // Update confidence
+            const confidenceText = document.getElementById('confidenceText');
+            const confidenceFill = document.getElementById('confidenceFill');
+            const confidencePercent = Math.round(result.confidence * 100);
+            
+            confidenceText.textContent = confidencePercent + '%';
+            
+            anime({
+                targets: confidenceFill,
+                width: confidencePercent + '%',
+                duration: 1500,
+                easing: 'easeOutQuad'
+            });
+            
+            // Update recognized equation
+            const equationElement = document.getElementById('recognizedEquation');
+            equationElement.textContent = result.equation;
+            
+            // Add typing animation
+            anime({
+                targets: equationElement,
+                opacity: [0, 1],
+                scale: [0.9, 1],
+                duration: 800,
+                easing: 'easeOutQuad'
+            });
+            
+            // Update analysis steps
+            const stepsContainer = document.getElementById('analysisSteps');
+            stepsContainer.innerHTML = '';
+            
+            result.steps.forEach((step, index) => {
+                setTimeout(() => {
+                    const stepElement = document.createElement('div');
+                    stepElement.className = 'flex items-center space-x-3 p-3 bg-navy-light rounded-lg';
+                    stepElement.innerHTML = `
+                        <div class="w-6 h-6 bg-green-matrix rounded-full flex items-center justify-center text-navy-deep font-bold text-sm">
+                            ${index + 1}
+                        </div>
+                        <span class="text-white-warm">${step}</span>
+                    `;
+                    
+                    stepsContainer.appendChild(stepElement);
+                    
+                    anime({
+                        targets: stepElement,
+                        opacity: [0, 1],
+                        translateX: [-20, 0],
+                        duration: 500,
+                        easing: 'easeOutQuad'
+                    });
+                }, index * 300);
+            });
+            
+            currentRecognition = result;
+        }
+        
+        function addToHistory(result, imageSrc) {
+            const historyItem = {
+                ...result,
+                imageSrc: imageSrc,
+                timestamp: new Date().toISOString()
+            };
+            
+            recognitionHistory.unshift(historyItem);
+            
+            // Keep only last 10 items
+            if (recognitionHistory.length > 10) {
+                recognitionHistory = recognitionHistory.slice(0, 10);
+            }
+            
+            updateHistoryDisplay();
+        }
+        
+        function updateHistoryDisplay() {
+            const container = document.getElementById('historyContainer');
+            
+            if (recognitionHistory.length === 0) {
+                container.innerHTML = `
+                    <div class="text-white-muted text-center py-8">
+                        No recent recognitions
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            recognitionHistory.forEach((item, index) => {
+                const historyElement = document.createElement('div');
+                historyElement.className = 'history-item';
+                historyElement.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 bg-navy-deep rounded-lg flex items-center justify-center text-yellow-electric font-bold text-sm">
+                            ${Math.round(item.confidence * 100)}%
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-white-warm font-semibold truncate">${item.equation}</div>
+                            <div class="text-white-muted text-sm">${item.type}</div>
+                        </div>
+                    </div>
+                `;
+                
+                historyElement.addEventListener('click', () => {
+                    loadHistoryItem(index);
+                });
+                
+                container.appendChild(historyElement);
+            });
+        }
+        
+        function loadHistoryItem(index) {
+            const item = recognitionHistory[index];
+            if (item) {
+                showImagePreview(item.imageSrc);
+                displayRecognitionResult(item);
+                
+                // Show recognition card if hidden
+                const recognitionCard = document.getElementById('recognitionCard');
+                recognitionCard.style.display = 'block';
+                recognitionCard.classList.add('active');
+            }
+        }
+        
+        function loadExample(type) {
+            const examples = {
+                integral: '∫x²dx = x³/3 + C',
+                quadratic: 'ax² + bx + c = 0',
+                einstein: 'E = mc²',
+                pythagorean: 'a² + b² = c²'
+            };
+            
+            // Create a canvas with the equation
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 400;
+            canvas.height = 200;
+            
+            // Fill background
+            ctx.fillStyle = '#1A2332';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw equation
+            ctx.fillStyle = '#FFD93D';
+            ctx.font = '32px Patrick Hand, cursive';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(examples[type], canvas.width / 2, canvas.height / 2);
+            
+            // Convert to image and process
+            const imageSrc = canvas.toDataURL();
+            showImagePreview(imageSrc);
+            simulateRecognition(imageSrc);
+        }
+        
+        function simulateCameraCapture() {
+            // Mock camera capture
+            showLanguageComingSoon('Camera Capture');
+        }
+        
+        function exportResult(format) {
+            if (!currentRecognition) {
+                alert('No recognition result to export');
+                return;
+            }
+            
+            let exportContent = '';
+            switch (format) {
+                case 'latex':
+                    exportContent = `LaTeX Export:\\${currentRecognition.equation}`;
+                    break;
+                case 'mathml':
+                    exportContent = `<math>${currentRecognition.equation}</math>`;
+                    break;
+            }
+            
+            // Create downloadable file
+            const blob = new Blob([exportContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `equation.${format}`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        function saveToLibrary() {
+            if (!currentRecognition) {
+                alert('No recognition result to save');
+                return;
+            }
+            
+            showLanguageComingSoon('Personal Library');
+        }
+        
+        function loadSampleHistory() {
+            const sampleHistory = [
+                {
+                    equation: '∫sin(x)dx = -cos(x) + C',
+                    type: 'Trigonometric Integral',
+                    confidence: 0.89,
+                    timestamp: new Date(Date.now() - 3600000).toISOString()
+                },
+                {
+                    equation: 'F = ma',
+                    type: 'Newton\'s Second Law',
+                    confidence: 0.96,
+                    timestamp: new Date(Date.now() - 7200000).toISOString()
+                }
+            ];
+            
+            recognitionHistory = sampleHistory;
+            updateHistoryDisplay();
+        }
+        
+        function showLanguageComingSoon(feature) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-24 right-6 bg-yellow-electric text-navy-deep px-6 py-3 rounded-lg font-semibold z-50 transform translate-x-full transition-transform duration-300';
+            notification.textContent = `${feature} coming soon!`;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

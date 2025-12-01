@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIDDHANTA - Logic AI | Project Darpana</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat&family=Kalam&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.18.0/matter.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.0/dist/echarts.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        :root {
+            --navy-deep: #0B1426;
+            --navy-soft: #1A2332;
+            --navy-light: #2A3441;
+            --yellow-electric: #FFD93D;
+            --green-matrix: #00FF41;
+            --white-warm: #F8F9FA;
+            --white-muted: #B8BCC0;
+            --orange-warning: #FF6B35;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Patrick Hand', 'Caveat', 'Kalam', cursive;
+            background: var(--navy-deep);
+            color: var(--white-warm);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        /* Graph Paper Background */
+        .graph-paper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+            background-image: 
+                linear-gradient(rgba(255, 217, 61, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 217, 61, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            animation: graphFloat 20s ease-in-out infinite;
+        }
+        
+        @keyframes graphFloat {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(1px, -1px); }
+            50% { transform: translate(-1px, 1px); }
+            75% { transform: translate(1px, 1px); }
+        }
+        
+        /* Navigation */
+        .nav-glass {
+            background: rgba(11, 20, 38, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--navy-light);
+        }
+        
+        .nav-link {
+            color: var(--white-muted);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link:hover {
+            color: var(--yellow-electric);
+            transform: translateY(-1px);
+        }
+        
+        .nav-link.active {
+            color: var(--yellow-electric);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--yellow-electric);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        /* Proof Builder */
+        .proof-step {
+            background: var(--navy-soft);
+            border: 1px solid var(--navy-light);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .proof-step:hover {
+            border-color: var(--yellow-electric);
+            box-shadow: 0 4px 8px rgba(255, 217, 61, 0.2);
+        }
+        
+        .proof-step.valid {
+            border-color: var(--green-matrix);
+            background: rgba(0, 255, 65, 0.05);
+        }
+        
+        .proof-step.invalid {
+            border-color: var(--orange-warning);
+            background: rgba(255, 107, 53, 0.05);
+        }
+        
+        .step-number {
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: var(--yellow-electric);
+            color: var(--navy-deep);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .step-number.valid {
+            background: var(--green-matrix);
+        }
+        
+        .step-number.invalid {
+            background: var(--orange-warning);
+        }
+        
+        /* Logic Gates Visualization */
+        .logic-gate {
+            width: 60px;
+            height: 40px;
+            border: 2px solid var(--yellow-electric);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--yellow-electric);
+            background: var(--navy-soft);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .logic-gate:hover {
+            background: rgba(255, 217, 61, 0.1);
+            transform: scale(1.05);
+        }
+        
+        .logic-gate.active {
+            background: var(--green-matrix);
+            color: var(--navy-deep);
+            border-color: var(--green-matrix);
+        }
+        
+        /* Truth Table */
+        .truth-table {
+            background: var(--navy-soft);
+            border: 1px solid var(--navy-light);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .truth-table th {
+            background: var(--navy-light);
+            color: var(--yellow-electric);
+            padding: 12px;
+            font-weight: 600;
+        }
+        
+        .truth-table td {
+            padding: 12px;
+            border-top: 1px solid var(--navy-light);
+            text-align: center;
+        }
+        
+        .truth-table tr:hover {
+            background: rgba(255, 217, 61, 0.05);
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: var(--yellow-electric);
+            color: var(--navy-deep);
+            border: 2px solid var(--yellow-electric);
+            padding: 16px 32px;
+            border-radius: 8px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            transform: rotate(-0.5deg);
+            box-shadow: 0 4px 8px rgba(255, 217, 61, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px) rotate(-0.5deg);
+            box-shadow: 0 6px 12px rgba(255, 217, 61, 0.4);
+        }
+        
+        .btn-primary:active {
+            background: var(--green-matrix);
+            border-color: var(--green-matrix);
+            transform: translateY(0) rotate(-0.5deg);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--yellow-electric);
+            border: 2px solid var(--yellow-electric);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 217, 61, 0.1);
+            transform: translateY(-1px);
+        }
+        
+        /* Input Fields */
+        .logic-input {
+            background: var(--navy-light);
+            border: 2px solid var(--navy-light);
+            border-radius: 8px;
+            color: var(--white-warm);
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.1rem;
+            padding: 12px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .logic-input:focus {
+            outline: none;
+            border-color: var(--yellow-electric);
+            box-shadow: 0 0 0 3px rgba(255, 217, 61, 0.1);
+        }
+        
+        .logic-input.valid {
+            border-color: var(--green-matrix);
+        }
+        
+        .logic-input.invalid {
+            border-color: var(--orange-warning);
+        }
+        
+        /* Proof Validation */
+        .validation-result {
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 16px;
+            font-weight: 600;
+        }
+        
+        .validation-result.valid {
+            background: rgba(0, 255, 65, 0.1);
+            border: 1px solid var(--green-matrix);
+            color: var(--green-matrix);
+        }
+        
+        .validation-result.invalid {
+            background: rgba(255, 107, 53, 0.1);
+            border: 1px solid var(--orange-warning);
+            color: var(--orange-warning);
+        }
+        
+        /* Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .stagger-1 { animation-delay: 0.1s; }
+        .stagger-2 { animation-delay: 0.2s; }
+        .stagger-3 { animation-delay: 0.3s; }
+        
+        /* Neural Network Visualization */
+        .neural-network {
+            position: relative;
+            height: 200px;
+            background: var(--navy-soft);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .neural-network svg {
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .proof-step {
+                padding: 16px;
+            }
+            
+            .logic-gate {
+                width: 50px;
+                height: 35px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Graph Paper Background -->
+    <div class="graph-paper"></div>
+    
+    <!-- Navigation -->
+    <nav class="nav-glass fixed top-0 left-0 right-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-yellow-electric rounded-full flex items-center justify-center">
+                        <span class="text-navy-deep font-bold text-sm">PD</span>
+                    </div>
+                    <span class="text-white-warm font-bold text-xl">Project Darpana</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link">Home</a>
+                    <a href="dristi.html" class="nav-link">DRISTI</a>
+                    <a href="siddhanta.html" class="nav-link active">SIDDHANTA</a>
+                    <a href="samvad.html" class="nav-link">SAMVAD</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button class="btn-secondary text-sm">हिन्दी</button>
+                    <button class="btn-secondary text-sm">ଓଡ଼ିଆ</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Header Section -->
+    <section class="pt-24 pb-12">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12">
+                <div class="flex items-center justify-center mb-6">
+                    <img src="./resources/siddhanta-icon.png" alt="SIDDHANTA" class="w-20 h-20 mr-4">
+                    <div>
+                        <h1 class="text-5xl font-bold text-yellow-electric">SIDDHANTA</h1>
+                        <p class="text-xl text-white-muted">The Brain that Proves Truth</p>
+                    </div>
+                </div>
+                <p class="text-lg text-white-muted max-w-3xl mx-auto">
+                    Build mathematical proofs with real-time validation, logical error detection, and intelligent suggestions for stronger arguments.
+                </p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Main Interface -->
+    <section class="pb-20">
+        <div class="container mx-auto px-6">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Proof Builder -->
+                <div class="lg:col-span-2 space-y-8">
+                    <!-- Proof Setup -->
+                    <div class="proof-step fade-in">
+                        <div class="step-number">⚙</div>
+                        <h3 class="text-xl font-bold text-yellow-electric mb-4 ml-8">Proof Setup</h3>
+                        
+                        <div class="grid md:grid-cols-2 gap-4 ml-8">
+                            <div>
+                                <label class="block text-white-warm font-semibold mb-2">Theorem Statement</label>
+                                <textarea 
+                                    class="logic-input" 
+                                    rows="3" 
+                                    placeholder="Enter the theorem you want to prove..."
+                                    id="theoremStatement"
+                                >If n is an even integer, then n² is even.</textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-white-warm font-semibold mb-2">Proof Strategy</label>
+                                <select class="logic-input" id="proofStrategy">
+                                    <option value="direct">Direct Proof</option>
+                                    <option value="contradiction">Proof by Contradiction</option>
+                                    <option value="induction">Mathematical Induction</option>
+                                    <option value="contrapositive">Contrapositive</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 ml-8">
+                            <button class="btn-primary" onclick="initializeProof()">Start Proof</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Proof Steps -->
+                    <div id="proofStepsContainer">
+                        <!-- Steps will be dynamically added here -->
+                    </div>
+                    
+                    <!-- Add Step Button -->
+                    <div class="text-center" id="addStepSection" style="display: none;">
+                        <button class="btn-secondary" onclick="addProofStep()">+ Add Proof Step</button>
+                    </div>
+                    
+                    <!-- Proof Validation -->
+                    <div class="proof-step fade-in stagger-1" id="validationCard" style="display: none;">
+                        <div class="step-number">✓</div>
+                        <h3 class="text-xl font-bold text-yellow-electric mb-4 ml-8">Proof Validation</h3>
+                        
+                        <div class="ml-8">
+                            <div class="validation-result" id="validationResult">
+                                Complete your proof steps to see validation
+                            </div>
+                            
+                            <div class="mt-4" id="suggestionsContainer" style="display: none;">
+                                <h4 class="text-white-warm font-semibold mb-2">💡 AI Suggestions</h4>
+                                <div class="space-y-2" id="suggestionsList">
+                                    <!-- Suggestions will be added here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sidebar -->
+                <div class="space-y-8">
+                    <!-- Logic Gates -->
+                    <div class="proof-step fade-in stagger-2">
+                        <h3 class="text-xl font-bold text-yellow-electric mb-4">Logic Gates</h3>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="logic-gate" onclick="insertLogicGate('∧')" title="AND">∧</div>
+                            <div class="logic-gate" onclick="insertLogicGate('∨')" title="OR">∨</div>
+                            <div class="logic-gate" onclick="insertLogicGate('¬')" title="NOT">¬</div>
+                            <div class="logic-gate" onclick="insertLogicGate('→')" title="IMPLIES">→</div>
+                            <div class="logic-gate" onclick="insertLogicGate('↔')" title="IFF">↔</div>
+                            <div class="logic-gate" onclick="insertLogicGate('∀')" title="FORALL">∀</div>
+                            <div class="logic-gate" onclick="insertLogicGate('∃')" title="EXISTS">∃</div>
+                            <div class="logic-gate" onclick="insertLogicGate('∈')" title="IN">∈</div>
+                            <div class="logic-gate" onclick="insertLogicGate('⊂')" title="SUBSET">⊂</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Truth Table Generator -->
+                    <div class="proof-step fade-in stagger-3">
+                        <h3 class="text-xl font-bold text-yellow-electric mb-4">Truth Table</h3>
+                        
+                        <div class="mb-4">
+                            <label class="block text-white-warm font-semibold mb-2">Logical Expression</label>
+                            <input 
+                                type="text" 
+                                class="logic-input" 
+                                placeholder="e.g., P ∧ Q"
+                                id="truthTableInput"
+                            >
+                        </div>
+                        
+                        <button class="btn-secondary w-full mb-4" onclick="generateTruthTable()">
+                            Generate Truth Table
+                        </button>
+                        
+                        <div id="truthTableContainer" style="display: none;">
+                            <!-- Truth table will be generated here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Neural Network Visualization -->
+                    <div class="proof-step fade-in stagger-3">
+                        <h3 class="text-xl font-bold text-yellow-electric mb-4">AI Analysis</h3>
+                        <div class="neural-network" id="neuralNetwork">
+                            <!-- Neural network visualization will be rendered here -->
+                        </div>
+                        <div class="mt-4 text-center">
+                            <div class="text-white-muted text-sm">Real-time logic validation</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Proof Library -->
+                    <div class="proof-step fade-in stagger-3">
+                        <h3 class="text-xl font-bold text-yellow-electric mb-4">Proof Library</h3>
+                        <div class="space-y-2" id="proofLibrary">
+                            <div class="p-3 bg-navy-light rounded-lg cursor-pointer hover:bg-yellow-electric hover:bg-opacity-10 transition-colors" onclick="loadProof('even-squares')">
+                                <div class="text-white-warm font-semibold">Even Squares</div>
+                                <div class="text-white-muted text-sm">Direct Proof</div>
+                            </div>
+                            
+                            <div class="p-3 bg-navy-light rounded-lg cursor-pointer hover:bg-yellow-electric hover:bg-opacity-10 transition-colors" onclick="loadProof('sqrt2-irrational')">
+                                <div class="text-white-warm font-semibold">√2 is Irrational</div>
+                                <div class="text-white-muted text-sm">Contradiction</div>
+                            </div>
+                            
+                            <div class="p-3 bg-navy-light rounded-lg cursor-pointer hover:bg-yellow-electric hover:bg-opacity-10 transition-colors" onclick="loadProof('induction-example')">
+                                <div class="text-white-warm font-semibold">Sum of First n</div>
+                                <div class="text-white-muted text-sm">Induction</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="bg-navy-soft border-t border-navy-light py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p class="text-white-muted">&copy; 2024 Project Darpana. Empowering Indian science students through AI innovation.</p>
+        </div>
+    </footer>
+    
+    <script>
+        // SIDDHANTA - Logic AI Functionality
+        
+        let proofSteps = [];
+        let currentStepIndex = 0;
+        let proofInitialized = false;
+        
+        // Initialize neural network visualization
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeNeuralNetwork();
+        });
+        
+        function initializeProof() {
+            const theorem = document.getElementById('theoremStatement').value;
+            const strategy = document.getElementById('proofStrategy').value;
+            
+            if (!theorem.trim()) {
+                alert('Please enter a theorem statement');
+                return;
+            }
+            
+            proofInitialized = true;
+            proofSteps = [];
+            currentStepIndex = 0;
+            
+            // Show add step section
+            document.getElementById('addStepSection').style.display = 'block';
+            
+            // Add initial step based on strategy
+            let initialStep = '';
+            switch (strategy) {
+                case 'direct':
+                    initialStep = 'Assume n is an even integer';
+                    break;
+                case 'contradiction':
+                    initialStep = 'Assume the opposite: n² is not even';
+                    break;
+                case 'induction':
+                    initialStep = 'Base case: n = 1';
+                    break;
+                case 'contrapositive':
+                    initialStep = 'Assume n² is not even';
+                    break;
+            }
+            
+            addProofStep(initialStep);
+            
+            // Animate initialization
+            anime({
+                targets: '#addStepSection',
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 500,
+                easing: 'easeOutQuad'
+            });
+        }
+        
+        function addProofStep(content = '') {
+            if (!proofInitialized) {
+                alert('Please initialize your proof first');
+                return;
+            }
+            
+            const stepIndex = proofSteps.length;
+            const stepId = `step-${stepIndex}`;
+            
+            const stepElement = document.createElement('div');
+            stepElement.className = 'proof-step fade-in';
+            stepElement.id = stepId;
+            
+            stepElement.innerHTML = `
+                <div class="step-number">${stepIndex + 1}</div>
+                <div class="ml-8">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-white-warm font-semibold">Step ${stepIndex + 1}</h4>
+                        <div class="flex space-x-2">
+                            <button class="btn-secondary text-sm px-3 py-1" onclick="validateStep(${stepIndex})">Validate</button>
+                            <button class="btn-secondary text-sm px-3 py-1" onclick="removeStep(${stepIndex})">Remove</button>
+                        </div>
+                    </div>
+                    <textarea 
+                        class="logic-input" 
+                        rows="2" 
+                        placeholder="Enter your proof step..."
+                        oninput="updateStep(${stepIndex}, this.value)"
+                    >${content}</textarea>
+                    <div class="mt-2 text-sm text-white-muted" id="step-validation-${stepIndex}"></div>
+                </div>
+            `;
+            
+            document.getElementById('proofStepsContainer').appendChild(stepElement);
+            
+            proofSteps.push({
+                content: content,
+                valid: false,
+                suggestions: []
+            });
+            
+            // Animate step appearance
+            anime({
+                targets: stepElement,
+                opacity: [0, 1],
+                translateY: [30, 0],
+                duration: 500,
+                easing: 'easeOutQuad'
+            });
+            
+            // Auto-validate after a delay
+            setTimeout(() => {
+                validateStep(stepIndex);
+            }, 1000);
+        }
+        
+        function updateStep(index, content) {
+            if (proofSteps[index]) {
+                proofSteps[index].content = content;
+                
+                // Clear validation while typing
+                const validationElement = document.getElementById(`step-validation-${index}`);
+                if (validationElement) {
+                    validationElement.textContent = '';
+                }
+                
+                // Remove validation classes
+                const stepElement = document.getElementById(`step-${index}`);
+                if (stepElement) {
+                    stepElement.classList.remove('valid', 'invalid');
+                    const stepNumber = stepElement.querySelector('.step-number');
+                    stepNumber.classList.remove('valid', 'invalid');
+                }
+                
+                // Auto-validate after typing stops
+                clearTimeout(proofSteps[index].validationTimeout);
+                proofSteps[index].validationTimeout = setTimeout(() => {
+                    validateStep(index);
+                }, 1000);
+            }
+        }
+        
+        function validateStep(index) {
+            if (!proofSteps[index] || !proofSteps[index].content.trim()) {
+                return;
+            }
+            
+            const step = proofSteps[index];
+            const stepElement = document.getElementById(`step-${index}`);
+            const stepNumber = stepElement.querySelector('.step-number');
+            const validationElement = document.getElementById(`step-validation-${index}`);
+            
+            // Simulate AI validation
+            const isValid = Math.random() > 0.3; // 70% chance of being valid
+            const confidence = Math.random() * 0.3 + 0.7; // 70-100% confidence
+            
+            step.valid = isValid;
+            
+            if (isValid) {
+                stepElement.classList.add('valid');
+                stepNumber.classList.add('valid');
+                validationElement.textContent = `✓ Step validated (${Math.round(confidence * 100)}% confidence)`;
+                validationElement.className = 'mt-2 text-sm text-green-matrix';
+            } else {
+                stepElement.classList.add('invalid');
+                stepNumber.classList.add('invalid');
+                validationElement.textContent = `⚠ Logical gap detected - see suggestions`;
+                validationElement.className = 'mt-2 text-sm text-orange-warning';
+                
+                // Generate suggestions
+                generateSuggestions(index);
+            }
+            
+            // Update overall proof validation
+            updateOverallValidation();
+            
+            // Animate validation
+            anime({
+                targets: stepElement,
+                scale: [1, 1.02, 1],
+                duration: 300,
+                easing: 'easeOutQuad'
+            });
+        }
+        
+        function generateSuggestions(stepIndex) {
+            const suggestions = [
+                "Consider using the definition of even numbers: n = 2k",
+                "You might want to explicitly state what 'even' means",
+                "Try breaking this into smaller, more explicit steps",
+                "Consider what happens when you square both sides",
+                "You could use the property that (2k)² = 4k²"
+            ];
+            
+            proofSteps[stepIndex].suggestions = suggestions.slice(0, 2);
+        }
+        
+        function removeStep(index) {
+            if (proofSteps.length <= 1) {
+                alert('Proof must have at least one step');
+                return;
+            }
+            
+            const stepElement = document.getElementById(`step-${index}`);
+            if (stepElement) {
+                anime({
+                    targets: stepElement,
+                    opacity: [1, 0],
+                    translateX: [0, -50],
+                    duration: 300,
+                    easing: 'easeOutQuad',
+                    complete: () => {
+                        stepElement.remove();
+                        
+                        // Remove from array and renumber remaining steps
+                        proofSteps.splice(index, 1);
+                        renumberSteps();
+                        updateOverallValidation();
+                    }
+                });
+            }
+        }
+        
+        function renumberSteps() {
+            const stepElements = document.querySelectorAll('[id^="step-"]');
+            stepElements.forEach((element, index) => {
+                const stepNumber = element.querySelector('.step-number');
+                const stepTitle = element.querySelector('h4');
+                
+                stepNumber.textContent = index + 1;
+                stepTitle.textContent = `Step ${index + 1}`;
+                
+                // Update button onclick handlers
+                const validateBtn = element.querySelector('button');
+                if (validateBtn) {
+                    validateBtn.setAttribute('onclick', `validateStep(${index})`);
+                }
+                
+                const removeBtn = element.querySelectorAll('button')[1];
+                if (removeBtn) {
+                    removeBtn.setAttribute('onclick', `removeStep(${index})`);
+                }
+                
+                element.id = `step-${index}`;
+            });
+        }
+        
+        function updateOverallValidation() {
+            const validSteps = proofSteps.filter(step => step.valid).length;
+            const totalSteps = proofSteps.length;
+            const validationCard = document.getElementById('validationCard');
+            const validationResult = document.getElementById('validationResult');
+            const suggestionsContainer = document.getElementById('suggestionsContainer');
+            
+            if (totalSteps === 0) return;
+            
+            validationCard.style.display = 'block';
+            
+            if (validSteps === totalSteps) {
+                validationResult.className = 'validation-result valid';
+                validationResult.textContent = `🎉 Proof Complete! All ${totalSteps} steps validated successfully.`;
+                suggestionsContainer.style.display = 'none';
+            } else {
+                validationResult.className = 'validation-result invalid';
+                validationResult.textContent = `⚠ Proof Incomplete: ${validSteps}/${totalSteps} steps validated`;
+                
+                // Show suggestions for invalid steps
+                const allSuggestions = [];
+                proofSteps.forEach((step, index) => {
+                    if (!step.valid && step.suggestions.length > 0) {
+                        allSuggestions.push(...step.suggestions.map(s => `Step ${index + 1}: ${s}`));
+                    }
+                });
+                
+                if (allSuggestions.length > 0) {
+                    suggestionsContainer.style.display = 'block';
+                    const suggestionsList = document.getElementById('suggestionsList');
+                    suggestionsList.innerHTML = '';
+                    
+                    allSuggestions.forEach(suggestion => {
+                        const suggestionElement = document.createElement('div');
+                        suggestionElement.className = 'text-white-muted text-sm p-2 bg-navy-light rounded';
+                        suggestionElement.textContent = suggestion;
+                        suggestionsList.appendChild(suggestionElement);
+                    });
+                }
+            }
+            
+            // Animate validation card
+            anime({
+                targets: validationCard,
+                scale: [1, 1.02, 1],
+                duration: 500,
+                easing: 'easeOutQuad'
+            });
+        }
+        
+        function insertLogicGate(symbol) {
+            // Find the active textarea (last focused)
+            const activeTextarea = document.activeElement;
+            if (activeTextarea && activeTextarea.tagName === 'TEXTAREA') {
+                const cursorPos = activeTextarea.selectionStart;
+                const textBefore = activeTextarea.value.substring(0, cursorPos);
+                const textAfter = activeTextarea.value.substring(cursorPos);
+                
+                activeTextarea.value = textBefore + symbol + textAfter;
+                activeTextarea.focus();
+                activeTextarea.setSelectionRange(cursorPos + symbol.length, cursorPos + symbol.length);
+                
+                // Trigger input event to update validation
+                activeTextarea.dispatchEvent(new Event('input'));
+            }
+        }
+        
+        function generateTruthTable() {
+            const expression = document.getElementById('truthTableInput').value.trim();
+            if (!expression) {
+                alert('Please enter a logical expression');
+                return;
+            }
+            
+            // Simple truth table generator for basic expressions
+            const variables = ['P', 'Q'];
+            const combinations = 4; // 2^2 variables
+            
+            let tableHTML = '<table class="truth-table w-full">';
+            tableHTML += '<thead><tr><th>P</th><th>Q</th><th>' + expression + '</th></tr></thead>';
+            tableHTML += '<tbody>';
+            
+            for (let i = 0; i < combinations; i++) {
+                const p = (i & 2) ? 'T' : 'F';
+                const q = (i & 1) ? 'T' : 'F';
+                
+                // Simple evaluation (mock)
+                let result = 'T';
+                if (expression.includes('∧')) {
+                    result = (p === 'T' && q === 'T') ? 'T' : 'F';
+                } else if (expression.includes('∨')) {
+                    result = (p === 'T' || q === 'T') ? 'T' : 'F';
+                }
+                
+                tableHTML += `<tr><td>${p}</td><td>${q}</td><td>${result}</td></tr>`;
+            }
+            
+            tableHTML += '</tbody></table>';
+            
+            document.getElementById('truthTableContainer').innerHTML = tableHTML;
+            document.getElementById('truthTableContainer').style.display = 'block';
+            
+            // Animate table appearance
+            anime({
+                targets: '#truthTableContainer',
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 500,
+                easing: 'easeOutQuad'
+            });
+        }
+        
+        function initializeNeuralNetwork() {
+            const container = document.getElementById('neuralNetwork');
+            
+            // Create SVG for neural network
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('width', '100%');
+            svg.setAttribute('height', '100%');
+            svg.setAttribute('viewBox', '0 0 300 200');
+            
+            // Draw neural network nodes and connections
+            const nodes = [
+                {x: 50, y: 50}, {x: 50, y: 100}, {x: 50, y: 150}, // Input layer
+                {x: 150, y: 75}, {x: 150, y: 125}, // Hidden layer
+                {x: 250, y: 100} // Output layer
+            ];
+            
+            // Draw connections
+            const connections = [
+                [0, 3], [0, 4], [1, 3], [1, 4], [2, 3], [2, 4], // Input to hidden
+                [3, 5], [4, 5] // Hidden to output
+            ];
+            
+            connections.forEach(([from, to]) => {
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', nodes[from].x);
+                line.setAttribute('y1', nodes[from].y);
+                line.setAttribute('x2', nodes[to].x);
+                line.setAttribute('y2', nodes[to].y);
+                line.setAttribute('stroke', '#FFD93D');
+                line.setAttribute('stroke-opacity', '0.3');
+                line.setAttribute('stroke-width', '1');
+                svg.appendChild(line);
+            });
+            
+            // Draw nodes
+            nodes.forEach((node, index) => {
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', node.x);
+                circle.setAttribute('cy', node.y);
+                circle.setAttribute('r', '8');
+                circle.setAttribute('fill', index < 3 ? '#4A90E2' : index < 5 ? '#FFD93D' : '#00FF41');
+                circle.setAttribute('opacity', '0.8');
+                svg.appendChild(circle);
+            });
+            
+            container.appendChild(svg);
+            
+            // Animate nodes
+            const circles = svg.querySelectorAll('circle');
+            circles.forEach((circle, index) => {
+                anime({
+                    targets: circle,
+                    r: [8, 12, 8],
+                    duration: 2000 + index * 200,
+                    easing: 'easeInOutSine',
+                    loop: true
+                });
+            });
+        }
+        
+        function loadProof(type) {
+            // Clear existing steps
+            document.getElementById('proofStepsContainer').innerHTML = '';
+            proofSteps = [];
+            
+            // Load sample proof based on type
+            const sampleProofs = {
+                'even-squares': {
+                    theorem: 'If n is an even integer, then n² is even.',
+                    strategy: 'direct',
+                    steps: [
+                        'Assume n is an even integer',
+                        'Then n = 2k for some integer k',
+                        'Therefore n² = (2k)² = 4k²',
+                        'This shows n² = 2(2k²)',
+                        'Since 2k² is an integer, n² is even'
+                    ]
+                },
+                'sqrt2-irrational': {
+                    theorem: '√2 is irrational',
+                    strategy: 'contradiction',
+                    steps: [
+                        'Assume √2 is rational',
+                        'Then √2 = p/q where p, q are coprime integers',
+                        'Squaring both sides: 2 = p²/q²',
+                        'So p² = 2q², which means p² is even',
+                        'If p² is even, then p is even, so p = 2k',
+                        'Then (2k)² = 2q², so 4k² = 2q², thus q² = 2k²',
+                        'This means q² is even, so q is even',
+                        'But this contradicts p and q being coprime',
+                        'Therefore, √2 must be irrational'
+                    ]
+                },
+                'induction-example': {
+                    theorem: 'The sum of the first n positive integers is n(n+1)/2',
+                    strategy: 'induction',
+                    steps: [
+                        'Base case: For n = 1, sum = 1 and 1(1+1)/2 = 1 ✓',
+                        'Inductive hypothesis: Assume true for n = k',
+                        'That is, 1 + 2 + ... + k = k(k+1)/2',
+                        'Inductive step: Show true for n = k + 1',
+                        '1 + 2 + ... + k + (k+1) = k(k+1)/2 + (k+1)',
+                        '= (k(k+1) + 2(k+1))/2 = (k+1)(k+2)/2',
+                        'This completes the induction proof'
+                    ]
+                }
+            };
+            
+            const proof = sampleProofs[type];
+            if (proof) {
+                document.getElementById('theoremStatement').value = proof.theorem;
+                document.getElementById('proofStrategy').value = proof.strategy;
+                
+                proofInitialized = true;
+                document.getElementById('addStepSection').style.display = 'block';
+                
+                proof.steps.forEach((step, index) => {
+                    setTimeout(() => {
+                        addProofStep(step);
+                    }, index * 200);
+                });
+            }
+        }
+        
+        function showLanguageComingSoon(feature) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-24 right-6 bg-yellow-electric text-navy-deep px-6 py-3 rounded-lg font-semibold z-50 transform translate-x-full transition-transform duration-300';
+            notification.textContent = `${feature} coming soon!`;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
